@@ -32,9 +32,12 @@ def load_metadata() -> tuple:
         metadata = json.load(source)
     if metadata.get("version") != 1 or not isinstance(metadata.get("experiments"), dict):
         raise ValueError("展示元数据必须为 version=1 且包含 experiments 对象")
-    topics = metadata.get("middleTopics")
-    if not isinstance(topics, list) or not topics or any(not isinstance(topic, str) or not topic for topic in topics) or len(set(topics)) != len(topics):
-        raise ValueError("知识分类必须为非空、不重复的名称列表")
+    topic_orders = {}
+    for directory, key in (("physics-middle", "middleTopics"), ("physics-high", "highTopics")):
+        topics = metadata.get(key)
+        if not isinstance(topics, list) or not topics or any(not isinstance(topic, str) or not topic for topic in topics) or len(set(topics)) != len(topics):
+            raise ValueError(f"{key} 必须为非空、不重复的知识分类名称列表")
+        topic_orders[directory] = {topic: index for index, topic in enumerate(topics)}
     experiments = metadata["experiments"]
     for path, item in experiments.items():
         parts = path.split("/")
@@ -45,7 +48,7 @@ def load_metadata() -> tuple:
         sources = item.get("sourceTitles")
         if not isinstance(sources, list) or not sources or any(not isinstance(title, str) or not title.strip() for title in sources):
             raise ValueError("展示元数据缺少已核对来源标题：" + path)
-        if "topic" in item and item["topic"] not in topics:
+        if "topic" in item and item["topic"] not in topic_orders.get(parts[0], {}):
             raise ValueError("未知知识分类：" + path)
         if not isinstance(item.get("keywords", []), list) or any(not isinstance(word, str) for word in item.get("keywords", [])):
             raise ValueError("搜索关键词必须为文本列表：" + path)
@@ -55,7 +58,7 @@ def load_metadata() -> tuple:
         alias = item.get("catalogAliasOf")
         if alias and (alias not in experiments or alias == path or experiments[alias].get("catalogAliasOf") or alias.split("/")[0] != path.split("/")[0]):
             raise ValueError("目录代表必须存在、同类别且不能形成别名链：" + path)
-    return experiments, {topic: index for index, topic in enumerate(topics)}
+    return experiments, topic_orders
 
 
 def natural_sort_key(filename: str) -> tuple:
@@ -118,7 +121,8 @@ def main() -> None:
         item["title"] = display["title"]
         if "topic" in display:
             item["topic"] = display["topic"]
-            item["topicOrder"] = topic_orders[display["topic"]]
+            directory = item["path"].split("/", 1)[0]
+            item["topicOrder"] = topic_orders[directory][display["topic"]]
         item["keywords"] = display.get("keywords", [])
         if display.get("description"):
             item["description"] = display["description"]

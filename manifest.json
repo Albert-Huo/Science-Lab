@@ -1756,6 +1756,8 @@
   "title": "伽利略的理想斜面实验",
   "subject": "物理",
   "level": "高中",
+  "topic": "力与运动",
+  "topicOrder": 1,
   "keywords": [
    "斜面",
    "小球",
@@ -1769,6 +1771,8 @@
   "title": "使用多用电表测量电压和电流",
   "subject": "物理",
   "level": "高中",
+  "topic": "电路与电学测量",
+  "topicOrder": 4,
   "keywords": [
    "多用电表",
    "电压",
@@ -1783,6 +1787,8 @@
   "title": "使用多用电表测量电阻",
   "subject": "物理",
   "level": "高中",
+  "topic": "电路与电学测量",
+  "topicOrder": 4,
   "keywords": [
    "多用电表",
    "欧姆挡",
@@ -1797,6 +1803,8 @@
   "title": "库仑扭秤实验",
   "subject": "物理",
   "level": "高中",
+  "topic": "静电场与电容",
+  "topicOrder": 3,
   "keywords": [
    "静电力",
    "库仑定律",
@@ -1810,6 +1818,8 @@
   "title": "探究两个互成角度的力的合成规律",
   "subject": "物理",
   "level": "高中",
+  "topic": "力与运动",
+  "topicOrder": 1,
   "keywords": [
    "弹簧测力计",
    "力的合成",
@@ -1823,6 +1833,8 @@
   "title": "探究加速度与力、质量的关系",
   "subject": "物理",
   "level": "高中",
+  "topic": "力与运动",
+  "topicOrder": 1,
   "keywords": [
    "打点计时器",
    "逐差法",
@@ -1832,10 +1844,29 @@
   "description": "补偿阻力后释放小车，用纸带求加速度，分别比较拉力与小车质量的影响。"
  },
  {
+  "path": "physics-high/探究向心力大小与半径、角速度、质量的关系.html",
+  "title": "探究向心力大小与半径、角速度、质量的关系",
+  "subject": "物理",
+  "level": "高中",
+  "topic": "力与运动",
+  "topicOrder": 1,
+  "keywords": [
+   "向心力",
+   "圆周运动",
+   "半径",
+   "角速度",
+   "质量",
+   "控制变量"
+  ],
+  "description": "逐一改变小球质量、运动半径和角速度，用向心力演示器的标尺比较力的大小。"
+ },
+ {
   "path": "physics-high/探究导体电阻与长度、横截面积及材料的关系.html",
   "title": "探究导体电阻与长度、横截面积及材料的关系",
   "subject": "物理",
   "level": "高中",
+  "topic": "电路与电学测量",
+  "topicOrder": 4,
   "keywords": [
    "控制变量",
    "串联",
@@ -1849,6 +1880,8 @@
   "title": "探究小车速度随时间变化的规律",
   "subject": "物理",
   "level": "高中",
+  "topic": "运动学",
+  "topicOrder": 0,
   "keywords": [
    "速度",
    "时间",
@@ -1864,6 +1897,8 @@
   "title": "探究平抛运动的特点",
   "subject": "物理",
   "level": "高中",
+  "topic": "运动学",
+  "topicOrder": 0,
   "keywords": [
    "平抛",
    "自由落体",
@@ -1877,6 +1912,8 @@
   "title": "探究弹簧弹力与形变量的关系",
   "subject": "物理",
   "level": "高中",
+  "topic": "力与运动",
+  "topicOrder": 1,
   "keywords": [
    "弹簧",
    "测量长度",
@@ -1890,6 +1927,8 @@
   "title": "探究自由落体运动的规律",
   "subject": "物理",
   "level": "高中",
+  "topic": "运动学",
+  "topicOrder": 0,
   "keywords": [
    "打点计时器",
    "纸带",
@@ -1903,6 +1942,8 @@
   "title": "测量电池的电动势和内阻",
   "subject": "物理",
   "level": "高中",
+  "topic": "电路与电学测量",
+  "topicOrder": 4,
   "keywords": [
    "伏安法",
    "电动势",
@@ -1917,19 +1958,44 @@
   "title": "测量金属丝的电阻率",
   "subject": "物理",
   "level": "高中",
+  "topic": "电路与电学测量",
+  "topicOrder": 4,
   "keywords": [
    "螺旋测微器",
    "伏安法",
    "电阻率",
-   "拟合"
+   "拟合",
+   "量具",
+   "毫米尺",
+   "游标卡尺",
+   "长度测量"
   ],
-  "description": "用螺旋测微器测直径、毫米尺测长度，再由伏安图线求电阻率。"
+  "description": "选用量具测量金属丝的直径和有效长度，再用伏安法拟合电阻率。"
+ },
+ {
+  "path": "physics-high/观察电容器的充放电现象.html",
+  "title": "观察电容器的充放电现象",
+  "subject": "物理",
+  "level": "高中",
+  "topic": "静电场与电容",
+  "topicOrder": 3,
+  "keywords": [
+   "电容器",
+   "充电",
+   "放电",
+   "电容",
+   "电流方向",
+   "RC电路"
+  ],
+  "description": "切换充电、开路和放电，观察电流方向及电容器两端电压随时间的变化。"
  },
  {
   "path": "physics-high/验证机械能守恒定律.html",
   "title": "验证机械能守恒定律",
   "subject": "物理",
   "level": "高中",
+  "topic": "机械能",
+  "topicOrder": 2,
   "keywords": [
    "机械能",
    "重力势能",

@@ -154,16 +154,43 @@ test('个位编号统一为01至09，新旧数字搜索均保留原学习入口'
   }
 });
 
-test('高中物理清单与公开卡片保留十四个实验，暂存库不进入目录', () => {
+test('高中物理清单与公开卡片包含十六个实验，暂存库不进入目录', () => {
   const control = JSON.parse(fs.readFileSync(path.join(root, 'catalog-control.json'), 'utf8'));
   const high = manifest.filter(entry => entry.path.startsWith('physics-high/'));
-  assert.equal(high.length, 14);
+  assert.equal(high.length, 16);
   const rules = Object.keys(control.experiments).filter(path => path.startsWith('physics-high/'));
   assert.deepEqual(high.map(entry => entry.path).sort(), rules.sort());
   const published = CatalogControl.apply(manifest, control).experiments;
   const cards = CatalogControl.catalogGroups(manifest, published, control)['物理 · 高中'];
   assert.deepEqual(cards.map(index => published[index].path), high.map(entry => entry.path));
   assert.ok(manifest.every(entry => !entry.path.startsWith('暂存库/')));
+});
+
+test('高中目录按知识主题归类，保留每项的导航索引和主题检索', () => {
+  const expected = [
+    ['运动学', ['探究小车速度随时间变化的规律', '探究平抛运动的特点', '探究自由落体运动的规律']],
+    ['力与运动', ['伽利略的理想斜面实验', '探究两个互成角度的力的合成规律', '探究加速度与力、质量的关系', '探究向心力大小与半径、角速度、质量的关系', '探究弹簧弹力与形变量的关系']],
+    ['机械能', ['验证机械能守恒定律']],
+    ['静电场与电容', ['库仑扭秤实验', '观察电容器的充放电现象']],
+    ['电路与电学测量', ['使用多用电表测量电压和电流', '使用多用电表测量电阻', '探究导体电阻与长度、横截面积及材料的关系', '测量电池的电动势和内阻', '测量金属丝的电阻率']],
+  ];
+  const control = JSON.parse(fs.readFileSync(path.join(root, 'catalog-control.json'), 'utf8'));
+  const published = CatalogControl.apply(manifest, control).experiments;
+  const indexes = CatalogControl.catalogGroups(manifest, published, control)['物理 · 高中'];
+  const sections = CatalogControl.topicSections(published, indexes);
+  assert.deepEqual(sections.map(section => section.title), expected.map(([topic]) => topic));
+  for (const [order, section] of sections.entries()) {
+    const [topic, titles] = expected[order];
+    const items = section.indexes.map(index => published[index]);
+    assert.deepEqual(items.map(entry => entry.path).sort(), titles.map(title => `physics-high/${title}.html`).sort());
+    items.forEach((entry, index) => {
+      assert.equal(entry.topicOrder, order);
+      assert.equal(CatalogControl.initialIndex(manifest, published, entry.path, 0), section.indexes[index]);
+      assert.equal(CatalogControl.matchesSearch(entry, topic), true);
+    });
+  }
+  const matches = indexes.map(index => published[index]).filter(entry => CatalogControl.matchesSearch(entry, '量具 伏安法'));
+  assert.deepEqual(matches.map(entry => entry.title), ['测量金属丝的电阻率']);
 });
 
 test('货船故事检索实际低频声主题，不误归到浮力或淡水', () => {
