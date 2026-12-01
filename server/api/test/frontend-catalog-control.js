@@ -209,7 +209,10 @@ function assertActiveRateZonePlacement(nginxBlock) {
 
 {
   const html = fs.readFileSync(path.resolve(__dirname, '../../../index.html'), 'utf8');
-  assert.ok(html.includes('<script src="catalog-control.js?app=v0.8.22"></script>'), '首页应加载当前版本目录模块，避免旧模块缓存');
+  const serviceWorker = fs.readFileSync(path.resolve(__dirname, '../../../sw.js'), 'utf8');
+  const version = serviceWorker.match(/const VERSION = '(v[\d.]+)'/);
+  assert.ok(version, 'Service Worker 应声明 App 缓存版本');
+  assert.ok(html.includes(`<script src="catalog-control.js?app=${version[1]}"></script>`), '首页应加载当前版本目录模块，避免旧模块缓存');
   assert.ok(
     /fetchJson\('catalog-control\.json',\{cache:'no-store'\}\)/.test(html),
     '控制文件请求应绕过 HTTP 缓存'

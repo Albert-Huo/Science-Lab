@@ -149,7 +149,10 @@ test('个位编号统一为01至09，新旧数字搜索均保留原学习入口'
   for (let original = 1; original <= 9; original++) {
     const formatted = String(original).padStart(2, '0');
     const matches = published.filter(entry => CatalogControl.matchesSearch(entry, formatted));
-    assert.deepEqual(matches.map(entry => entry.path), [`physics-middle/初中物理实验${original}.html`]);
+    const expected = [`physics-middle/初中物理实验${original}.html`];
+    if (original <= 8) expected.push(`physics-high/高中物理实验${original}.html`);
+    if (original === 3) expected.push('physics-high/高中物理实验3_不拥挤优化.html');
+    assert.deepEqual(matches.map(entry => entry.path), expected);
   }
 });
 
