@@ -11,6 +11,45 @@
   "experiments": {
     "physics-high/探究小车速度随时间变化的规律.html": {
       "state": "published"
+    },
+    "physics-high/探究自由落体运动的规律.html": {
+      "state": "published"
+    },
+    "physics-high/探究弹簧弹力与形变量的关系.html": {
+      "state": "published"
+    },
+    "physics-high/探究两个互成角度的力的合成规律.html": {
+      "state": "published"
+    },
+    "physics-high/伽利略的理想斜面实验.html": {
+      "state": "published"
+    },
+    "physics-high/探究加速度与力、质量的关系.html": {
+      "state": "published"
+    },
+    "physics-high/探究平抛运动的特点.html": {
+      "state": "published"
+    },
+    "physics-high/验证机械能守恒定律.html": {
+      "state": "published"
+    },
+    "physics-high/库仑扭秤实验.html": {
+      "state": "published"
+    },
+    "physics-high/探究导体电阻与长度、横截面积及材料的关系.html": {
+      "state": "published"
+    },
+    "physics-high/测量金属丝的电阻率.html": {
+      "state": "published"
+    },
+    "physics-high/使用多用电表测量电压和电流.html": {
+      "state": "published"
+    },
+    "physics-high/使用多用电表测量电阻.html": {
+      "state": "published"
+    },
+    "physics-high/测量电池的电动势和内阻.html": {
+      "state": "published"
     }
   }
 }

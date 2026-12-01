@@ -154,3 +154,33 @@ test('教学代表来源变化时不能归并原来同内容的入口', () => {
   assert.equal(items[1].catalogAliasOf, undefined);
   assert.deepEqual(CatalogControl.catalogIndexes(items), [0, 1]);
 });
+
+test('发布清单包含全部正式高中物理实验，旧页面须逐项获准才能显示', () => {
+  const control = JSON.parse(fs.readFileSync(path.join(repoRoot, 'catalog-control.json'), 'utf8'));
+  const visible = CatalogControl.apply(manifest, control).experiments
+    .filter(item => item.path.startsWith('physics-high/'));
+  const official = [
+    '探究小车速度随时间变化的规律',
+    '探究自由落体运动的规律',
+    '探究弹簧弹力与形变量的关系',
+    '探究两个互成角度的力的合成规律',
+    '伽利略的理想斜面实验',
+    '探究加速度与力、质量的关系',
+    '探究平抛运动的特点',
+    '验证机械能守恒定律',
+    '库仑扭秤实验',
+    '探究导体电阻与长度、横截面积及材料的关系',
+    '测量金属丝的电阻率',
+    '使用多用电表测量电压和电流',
+    '使用多用电表测量电阻',
+    '测量电池的电动势和内阻'
+  ];
+  const visiblePaths = new Set(visible.map(item => item.path));
+  const missing = official.filter(title => !visiblePaths.has('physics-high/' + title + '.html'));
+  assert.deepEqual(missing, [], '正式实验应可从实验馆目录打开');
+  const approved = Object.entries(control.experiments)
+    .filter(([file, rule]) => file.startsWith('physics-high/') && rule.state === 'published')
+    .map(([file]) => file).sort();
+  assert.deepEqual(visible.map(item => item.path).sort(), approved);
+  assert.ok(visible.every(item => item.subject === '物理' && item.level === '高中'));
+});
