@@ -138,8 +138,9 @@ test('目录编号只作隐藏信息，70个原编号仍可检索且不改变原
 test('个位编号统一为01至09，新旧数字搜索均保留原学习入口', () => {
   const control = JSON.parse(fs.readFileSync(path.join(root, 'catalog-control.json'), 'utf8'));
   const published = CatalogControl.apply(manifest, control).experiments;
-  const small = manifest.filter(entry => entry.number && Number(entry.number.split('-')[0]) < 10);
-  assert.equal(small.length, 18);
+  const small = manifest.filter(entry =>
+    entry.path.startsWith('physics-middle/') && entry.number && Number(entry.number.split('-')[0]) < 10);
+  assert.equal(small.length, 9);
   for (const entry of small) {
     const original = entry.path.match(/实验(\d+)/)[1];
     assert.equal(entry.number, original.padStart(2, '0'));
@@ -149,11 +150,20 @@ test('个位编号统一为01至09，新旧数字搜索均保留原学习入口'
   for (let original = 1; original <= 9; original++) {
     const formatted = String(original).padStart(2, '0');
     const matches = published.filter(entry => CatalogControl.matchesSearch(entry, formatted));
-    const expected = [`physics-middle/初中物理实验${original}.html`];
-    if (original <= 8) expected.push(`physics-high/高中物理实验${original}.html`);
-    if (original === 3) expected.push('physics-high/高中物理实验3_不拥挤优化.html');
-    assert.deepEqual(matches.map(entry => entry.path), expected);
+    assert.deepEqual(matches.map(entry => entry.path), [`physics-middle/初中物理实验${original}.html`]);
   }
+});
+
+test('高中物理清单与公开卡片保留十四个实验，暂存库不进入目录', () => {
+  const control = JSON.parse(fs.readFileSync(path.join(root, 'catalog-control.json'), 'utf8'));
+  const high = manifest.filter(entry => entry.path.startsWith('physics-high/'));
+  assert.equal(high.length, 14);
+  const rules = Object.keys(control.experiments).filter(path => path.startsWith('physics-high/'));
+  assert.deepEqual(high.map(entry => entry.path).sort(), rules.sort());
+  const published = CatalogControl.apply(manifest, control).experiments;
+  const cards = CatalogControl.catalogGroups(manifest, published, control)['物理 · 高中'];
+  assert.deepEqual(cards.map(index => published[index].path), high.map(entry => entry.path));
+  assert.ok(manifest.every(entry => !entry.path.startsWith('暂存库/')));
 });
 
 test('货船故事检索实际低频声主题，不误归到浮力或淡水', () => {
@@ -169,7 +179,6 @@ test('相近主题的关键词区分实际器材、方法和观察证据', () =>
   const absent = [
     ['physics-popular-science/声的频谱有声交互版.html', '音叉'],
     ['physics-popular-science/三原色光交互版-模板.html', '遮光片'],
-    ['physics-high/高中物理_凸透镜成像.html', '光具座'],
     ['physics-popular-science/千里江陵一日还-单程修正版.html', '逆流'],
     ['physics-popular-science/双缝干涉观测与否交互版.html', '粒子采样'],
   ];

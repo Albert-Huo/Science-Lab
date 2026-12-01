@@ -1752,53 +1752,6 @@
   "description": "连接太阳能电池板、储能模块与模型，比较采光角度和供能。"
  },
  {
-  "path": "physics-high/einstein-relativity-level-1-simultaneity.html",
-  "title": "同时性的相对性｜闪电列车",
-  "subject": "物理",
-  "level": "高中",
-  "keywords": [
-   "同时性的相对性｜闪电列车"
-  ],
-  "description": "比较列车与站台观察者接收闪电信号的过程，探索同时性的相对性。"
- },
- {
-  "path": "physics-high/relativity-emc2-intuition-lab.html",
-  "title": "质能关系 E=mc²｜能量脉冲与速度变化",
-  "subject": "物理",
-  "level": "高中",
-  "keywords": [
-   "质能关系 E=mc²｜能量脉冲与速度变化"
-  ],
-  "description": "观察能量脉冲与运动状态变化的示意，建立质能关系的直观认识。"
- },
- {
-  "path": "physics-high/relativity-light-clock-lab.html",
-  "title": "相对论时间膨胀｜飞船光钟",
-  "subject": "物理",
-  "level": "高中",
-  "keywords": [
-   "相对论时间膨胀｜飞船光钟"
-  ],
-  "description": "比较飞船内外观察到的光钟路径，探索时间膨胀的光钟模型。"
- },
- {
-  "path": "physics-high/伽利略斜面实验.html",
-  "title": "伽利略理想斜面实验",
-  "subject": "物理",
-  "level": "高中",
-  "keywords": [
-   "伽利略",
-   "理想斜面",
-   "牛顿第一定律",
-   "惯性",
-   "摩擦",
-   "高中物理实验8",
-   "必修一",
-   "实验8"
-  ],
-  "description": "调节接触面与右侧坡度，观察斜面运动并推理惯性。"
- },
- {
   "path": "physics-high/伽利略的理想斜面实验.html",
   "title": "伽利略的理想斜面实验",
   "subject": "物理",
@@ -1838,26 +1791,6 @@
    "调零"
   ],
   "description": "选欧姆挡倍率，短接表笔调零，再读取刻度并换算待测电阻。"
- },
- {
-  "path": "physics-high/平抛与自由落体 1.html",
-  "title": "平抛与自由落体｜同时落地对比",
-  "subject": "物理",
-  "level": "高中",
-  "keywords": [
-   "平抛与自由落体｜同时落地对比"
-  ],
-  "description": "对比水平抛出与自由下落的物体，观察竖直运动和落地时刻。"
- },
- {
-  "path": "physics-high/平抛与自由落体 2-加电梯.html",
-  "title": "自由落体电梯｜内外视角对比",
-  "subject": "物理",
-  "level": "高中",
-  "keywords": [
-   "自由落体电梯｜内外视角对比"
-  ],
-  "description": "切换电梯内外视角，比较下落物体相对不同参照物的运动。"
  },
  {
   "path": "physics-high/库仑扭秤实验.html",
@@ -1993,26 +1926,6 @@
   "description": "用螺旋测微器测直径、毫米尺测长度，再由伏安图线求电阻率。"
  },
  {
-  "path": "physics-high/牛顿第三定律演示.html",
-  "title": "牛顿第三定律｜作用力与反作用力",
-  "subject": "物理",
-  "level": "高中",
-  "keywords": [
-   "牛顿第三定律｜作用力与反作用力"
-  ],
-  "description": "观察物体间相互作用，比较作用力与反作用力的大小和方向。"
- },
- {
-  "path": "physics-high/牛顿第二定律演示.html",
-  "title": "牛顿第二定律｜力、质量与加速度",
-  "subject": "物理",
-  "level": "高中",
-  "keywords": [
-   "牛顿第二定律｜力、质量与加速度"
-  ],
-  "description": "分别改变受力和质量，比较加速度的变化。"
- },
- {
   "path": "physics-high/验证机械能守恒定律.html",
   "title": "验证机械能守恒定律",
   "subject": "物理",
@@ -2025,159 +1938,6 @@
    "纸带"
   ],
   "description": "用打点纸带估算重物在两处的速度，比较重力势能减少量与动能增加量。"
- },
- {
-  "path": "physics-high/高中物理_凸透镜成像.html",
-  "title": "凸透镜成像｜光路图探索",
-  "subject": "物理",
-  "level": "高中",
-  "keywords": [
-   "凸透镜",
-   "实像",
-   "虚像",
-   "焦距",
-   "物距",
-   "像距",
-   "光路图",
-   "薄透镜公式",
-   "物体箭头",
-   "特殊光线",
-   "放大率"
-  ],
-  "description": "拖动物体箭头，观察特殊光线、像距和放大率随物距变化。"
- },
- {
-  "path": "physics-high/高中物理实验1.html",
-  "title": "测量瞬时速度（五点法）",
-  "subject": "物理",
-  "level": "高中",
-  "number": "01",
-  "keywords": [
-   "高中物理实验1｜测量瞬时速度（五点法）",
-   "高中物理实验1",
-   "实验1"
-  ],
-  "description": "读取纸带上相邻计数点的位置，用五点法计算瞬时速度。"
- },
- {
-  "path": "physics-high/高中物理实验2.html",
-  "title": "探究匀变速直线运动的特点",
-  "subject": "物理",
-  "level": "高中",
-  "number": "02",
-  "keywords": [
-   "高中物理实验2｜探究匀变速直线运动的特点",
-   "高中物理实验2",
-   "实验2"
-  ],
-  "description": "观察并记录直线运动，比较相等时间内的位移与速度变化。"
- },
- {
-  "path": "physics-high/高中物理实验3.html",
-  "title": "测量匀变速直线运动物体的加速度（拟合直线法）｜工具栏下置布局",
-  "subject": "物理",
-  "level": "高中",
-  "number": "03",
-  "keywords": [
-   "匀变速直线运动",
-   "加速度",
-   "拟合直线法",
-   "v-t图",
-   "打点计时器",
-   "纸带",
-   "高中物理实验3",
-   "实验3"
-  ],
-  "description": "使用同一拟合直线法；工具栏位于舞台下方。"
- },
- {
-  "path": "physics-high/高中物理实验3_不拥挤优化.html",
-  "title": "测量匀变速直线运动物体的加速度（拟合直线法）｜工具栏上置布局",
-  "subject": "物理",
-  "level": "高中",
-  "number": "03",
-  "keywords": [
-   "匀变速直线运动",
-   "加速度",
-   "拟合直线法",
-   "v-t图",
-   "打点计时器",
-   "纸带",
-   "高中物理实验3",
-   "实验3"
-  ],
-  "description": "使用同一拟合直线法；工具栏位于任务卡右侧，窄屏另起一行。"
- },
- {
-  "path": "physics-high/高中物理实验4.html",
-  "title": "研究自由落体运动（打点计时器）",
-  "subject": "物理",
-  "level": "高中",
-  "number": "04",
-  "keywords": [
-   "高中物理实验4｜研究自由落体运动（打点计时器）",
-   "高中物理实验4",
-   "实验4"
-  ],
-  "description": "分析打点计时器记录的纸带，研究自由落体的运动规律。"
- },
- {
-  "path": "physics-high/高中物理实验5.html",
-  "title": "测量自由落体加速度（频闪照相）",
-  "subject": "物理",
-  "level": "高中",
-  "number": "05",
-  "keywords": [
-   "高中物理实验5｜测量自由落体加速度（频闪照相）",
-   "高中物理实验5",
-   "实验5"
-  ],
-  "description": "读取频闪照片中物体的位置，估算自由落体加速度。"
- },
- {
-  "path": "physics-high/高中物理实验6.html",
-  "title": "探究弹簧弹力与形变量的关系（胡克定律）",
-  "subject": "物理",
-  "level": "高中",
-  "number": "06",
-  "keywords": [
-   "高中物理实验6｜探究弹簧弹力与形变量的关系（胡克定律）",
-   "高中物理实验6",
-   "实验6"
-  ],
-  "description": "改变弹簧所受拉力，测量伸长量并比较弹力与形变量。"
- },
- {
-  "path": "physics-high/高中物理实验7.html",
-  "title": "探究两个互成角度的力的合成规律",
-  "subject": "物理",
-  "level": "高中",
-  "number": "07",
-  "keywords": [
-   "高中物理实验7｜探究两个互成角度的力的合成规律",
-   "高中物理实验7",
-   "实验7"
-  ],
-  "description": "改变两个力的大小和夹角，探究合力与分力的关系。"
- },
- {
-  "path": "physics-high/高中物理实验8.html",
-  "title": "伽利略理想斜面实验",
-  "subject": "物理",
-  "level": "高中",
-  "number": "08",
-  "keywords": [
-   "伽利略",
-   "理想斜面",
-   "牛顿第一定律",
-   "惯性",
-   "摩擦",
-   "高中物理实验8",
-   "必修一",
-   "实验8"
-  ],
-  "description": "调节接触面与斜面坡度，比较小球运动并推理理想无阻力情形。",
-  "catalogAliasOf": "physics-high/伽利略斜面实验.html"
  },
  {
   "path": "physics-popular-science/三个宇宙速度交互版.html",
