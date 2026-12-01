@@ -6,6 +6,9 @@
     },
     "biology-high": {
       "state": "hidden"
+    },
+    "physics-popular-science": {
+      "state": "hidden"
     }
   },
   "experiments": {
