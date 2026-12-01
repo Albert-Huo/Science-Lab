@@ -1772,7 +1772,7 @@
   "subject": "物理",
   "level": "高中",
   "topic": "电路与电学测量",
-  "topicOrder": 4,
+  "topicOrder": 5,
   "keywords": [
    "多用电表",
    "电压",
@@ -1788,7 +1788,7 @@
   "subject": "物理",
   "level": "高中",
   "topic": "电路与电学测量",
-  "topicOrder": 4,
+  "topicOrder": 5,
   "keywords": [
    "多用电表",
    "欧姆挡",
@@ -1804,7 +1804,7 @@
   "subject": "物理",
   "level": "高中",
   "topic": "静电场与电容",
-  "topicOrder": 3,
+  "topicOrder": 4,
   "keywords": [
    "静电力",
    "库仑定律",
@@ -1866,7 +1866,7 @@
   "subject": "物理",
   "level": "高中",
   "topic": "电路与电学测量",
-  "topicOrder": 4,
+  "topicOrder": 5,
   "keywords": [
    "控制变量",
    "串联",
@@ -1943,7 +1943,7 @@
   "subject": "物理",
   "level": "高中",
   "topic": "电路与电学测量",
-  "topicOrder": 4,
+  "topicOrder": 5,
   "keywords": [
    "伏安法",
    "电动势",
@@ -1959,7 +1959,7 @@
   "subject": "物理",
   "level": "高中",
   "topic": "电路与电学测量",
-  "topicOrder": 4,
+  "topicOrder": 5,
   "keywords": [
    "螺旋测微器",
    "伏安法",
@@ -1973,12 +1973,29 @@
   "description": "选用量具测量金属丝的直径和有效长度，再用伏安法拟合电阻率。"
  },
  {
+  "path": "physics-high/用单摆测量重力加速度.html",
+  "title": "用单摆测量重力加速度",
+  "subject": "物理",
+  "level": "高中",
+  "topic": "机械振动与波",
+  "topicOrder": 3,
+  "keywords": [
+   "单摆",
+   "摆长",
+   "全振动",
+   "周期",
+   "秒表",
+   "重力加速度"
+  ],
+  "description": "用毫米尺确定摆长，在同方向经过平衡位置时启停秒表，利用三组记录计算重力加速度。"
+ },
+ {
   "path": "physics-high/观察电容器的充放电现象.html",
   "title": "观察电容器的充放电现象",
   "subject": "物理",
   "level": "高中",
   "topic": "静电场与电容",
-  "topicOrder": 3,
+  "topicOrder": 4,
   "keywords": [
    "电容器",
    "充电",
