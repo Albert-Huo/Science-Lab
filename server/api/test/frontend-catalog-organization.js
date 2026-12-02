@@ -154,10 +154,10 @@ test('个位编号统一为01至09，新旧数字搜索均保留原学习入口'
   }
 });
 
-test('高中物理清单与公开卡片包含十八个实验，暂存库不进入目录', () => {
+test('高中物理清单与公开卡片包含二十四个实验，暂存库不进入目录', () => {
   const control = JSON.parse(fs.readFileSync(path.join(root, 'catalog-control.json'), 'utf8'));
   const high = manifest.filter(entry => entry.path.startsWith('physics-high/'));
-  assert.equal(high.length, 18);
+  assert.equal(high.length, 24);
   const rules = Object.keys(control.experiments).filter(path => path.startsWith('physics-high/'));
   assert.deepEqual(high.map(entry => entry.path).sort(), rules.sort());
   const published = CatalogControl.apply(manifest, control).experiments;
@@ -174,6 +174,9 @@ test('高中目录按知识主题归类，保留每项的导航索引和主题�
     ['机械振动与波', ['用单摆测量重力加速度']],
     ['静电场与电容', ['库仑扭秤实验', '观察电容器的充放电现象']],
     ['电路与电学测量', ['使用多用电表测量电压和电流', '使用多用电表测量电阻', '探究导体电阻与长度、横截面积及材料的关系', '测量电池的电动势和内阻', '测量金属丝的电阻率']],
+    ['电磁感应', ['探究变压器原副线圈电压与匝数的关系', '探究感应电流的方向']],
+    ['光学', ['测量玻璃的折射率', '用双缝干涉测量光的波长']],
+    ['热学', ['探究气体等温变化的规律', '用油膜法估测油酸分子的大小']],
   ];
   const control = JSON.parse(fs.readFileSync(path.join(root, 'catalog-control.json'), 'utf8'));
   const published = CatalogControl.apply(manifest, control).experiments;
@@ -192,6 +195,17 @@ test('高中目录按知识主题归类，保留每项的导航索引和主题�
   }
   const matches = indexes.map(index => published[index]).filter(entry => CatalogControl.matchesSearch(entry, '量具 伏安法'));
   assert.deepEqual(matches.map(entry => entry.title), ['测量金属丝的电阻率']);
+  for (const [query, title] of [
+    ['插针 折射定律', '测量玻璃的折射率'],
+    ['测量头 条纹间距', '用双缝干涉测量光的波长'],
+    ['绝对压强 气柱', '探究气体等温变化的规律'],
+    ['单分子油膜 方格法', '用油膜法估测油酸分子的大小'],
+    ['匝数 互感', '探究变压器原副线圈电压与匝数的关系'],
+    ['检流计 楞次定律', '探究感应电流的方向'],
+  ]) {
+    const found = indexes.map(index => published[index]).filter(entry => CatalogControl.matchesSearch(entry, query));
+    assert.deepEqual(found.map(entry => entry.title), [title]);
+  }
 });
 
 test('货船故事检索实际低频声主题，不误归到浮力或淡水', () => {
