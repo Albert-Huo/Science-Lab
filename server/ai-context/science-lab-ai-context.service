@@ -1,0 +1,20 @@
+[Unit]
+Description=Sync Science Lab AI context from the published experiment catalog
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=science-lab
+Group=science-lab
+StateDirectory=science-lab-ai-context
+ExecStart=/usr/bin/flock --exclusive --timeout 15 /var/lock/science-lab-static-deploy.lock /usr/local/bin/python3.9 -B /opt/science-lab-ai-context/sync-ai-context.py --manifest /var/www/science-lab-current/manifest.json --output /var/lib/science-lab-ai-context/ai-context.json --policy /opt/science-lab-api-current/ai-policy.js --node /opt/science-lab-runtime/node-v22.23.2-linux-x64/bin/node
+TimeoutStartSec=180
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryMax=192M
+TasksMax=24

@@ -15,7 +15,7 @@ const rateLimit = require('express-rate-limit');
 const { createHash } = require('node:crypto');
 const { Readable } = require('stream');
 const { pipeline } = require('stream/promises');
-const { createAiPolicy } = require('./ai-policy');
+const { createContextPolicy } = require('./ai-context-policy');
 const { createQuota } = require('./ai-quota');
 const { createEventLogger, createSseObserver } = require('./ai-events');
 const { createProductAnalytics } = require('./product-analytics');
@@ -138,7 +138,7 @@ const HISTORY_MAX = 100;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const configuredAiModel = String(process.env.DEEPSEEK_MODEL || '').trim();
 const DEFAULT_AI_MODEL = configuredAiModel || 'deepseek-v4-flash';
-const sanitizeAiBody = createAiPolicy(AI_CONTEXT, DEFAULT_AI_MODEL);
+const sanitizeAiBody = createContextPolicy(AI_CONTEXT, DEFAULT_AI_MODEL, process.env.AI_CONTEXT_FILE);
 
 function sign(user) { return jwt.sign({ uid: user.id, email: user.email }, JWT_SECRET, { expiresIn: JWT_EXPIRES }); }
 

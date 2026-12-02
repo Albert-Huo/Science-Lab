@@ -101,7 +101,7 @@ pm2 save && pm2 startup    # 按提示执行输出命令，开机自启
 
 ## 3. 部署 App 静态页面
 
-每次把仓库根目录这些文件放到一个新的只读 release 目录，再原子切换 `/var/www/science-lab-current` 符号链接：
+先按 [AI 助手运维说明](ai-assistant.md#自动同步已发布实验) 启用资料同步。每次把仓库根目录这些文件放到一个新的只读 release 目录，再原子切换 `/var/www/science-lab-current` 符号链接：
 
 ```
 index.html  ai-chat.js  catalog-control.js  content-source.js  experiment-scroll.js  catalog-control.json  manifest.json  manifest.webmanifest  sw.js  assets/
@@ -167,8 +167,31 @@ if [ -L /var/www/science-lab-current ]; then
   sudo mv -Tf /var/www/science-lab-previous-next /var/www/science-lab-previous
 fi
 
-sudo ln -sfn "$SCIENCE_LAB_RELEASE_DIR" /var/www/science-lab-next
-sudo mv -Tf /var/www/science-lab-next /var/www/science-lab-current
+# 实验目录和 AI 资料共用发布锁。候选清单通过校验后再切换静态入口。
+sudo flock -x /var/lock/science-lab-static-deploy.lock bash -s -- "$SCIENCE_LAB_RELEASE_DIR" <<'ACTIVATE'
+set -euo pipefail
+bundle=/var/lib/science-lab-ai-context/ai-context.json
+backup=$(mktemp /var/lib/science-lab-ai-context/ai-context.rollback.XXXXXX)
+restore_bundle=0
+cleanup() {
+  if (( restore_bundle )); then
+    mv -Tf "$backup" "$bundle"
+  else
+    rm -f -- "$backup"
+  fi
+}
+trap cleanup EXIT
+cp -p -- "$bundle" "$backup"
+runuser -u science-lab -- /usr/local/bin/python3.9 -B \
+  /opt/science-lab-ai-context/sync-ai-context.py \
+  --manifest "$1/manifest.json" --output "$bundle" \
+  --policy /opt/science-lab-api-current/ai-policy.js \
+  --node /opt/science-lab-runtime/node-v22.23.2-linux-x64/bin/node
+restore_bundle=1
+ln -sfn "$1" /var/www/science-lab-next
+mv -Tf /var/www/science-lab-next /var/www/science-lab-current
+restore_bundle=0
+ACTIVATE
 
 # 切换后验证首页与十二个物理 App 壳 URL。
 SCIENCE_LAB_PUBLIC_URL="https://lab.xingnian.net.cn"
@@ -417,9 +440,9 @@ case "$SCIENCE_LAB_PREVIOUS_RELEASE" in
   *) echo "拒绝回滚到 release 根目录之外" >&2; exit 1 ;;
 esac
 test -d "$SCIENCE_LAB_PREVIOUS_RELEASE"
-sudo ln -sfn "$SCIENCE_LAB_PREVIOUS_RELEASE" /var/www/science-lab-next
-sudo mv -Tf /var/www/science-lab-next /var/www/science-lab-current
 ```
+
+将 `SCIENCE_LAB_RELEASE_DIR` 设为核对过的 `SCIENCE_LAB_PREVIOUS_RELEASE`，执行第 3 节的 `ACTIVATE` 代码块，对回退版清单生成资料后切换链接。
 
 静态文件由 nginx 直接读取新链接，无需重启 Node API 或恢复 API 备份。切换后重新验证首页、`manifest.json`、`catalog-control.json` 和 `sw.js`。
 

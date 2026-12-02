@@ -46,9 +46,9 @@ function activeConfig(source) {
 }
 
 const NEW_RELEASE_LINK =
-  'sudo ln -sfn "$SCIENCE_LAB_RELEASE_DIR" /var/www/science-lab-next';
+  'ln -sfn "$1" /var/www/science-lab-next';
 const CURRENT_RELEASE_SWITCH =
-  'sudo mv -Tf /var/www/science-lab-next /var/www/science-lab-current';
+  'mv -Tf /var/www/science-lab-next /var/www/science-lab-current';
 const CANONICAL_AI_PROXY = 'proxy_pass http://127.0.0.1:8970/ai/chat/completions;';
 const AI_RATE_ZONE = 'limit_req_zone $binary_remote_addr zone=science_lab_ai:10m rate=10r/m;';
 const CANONICAL_AI_DIRECTIVES = [
@@ -332,6 +332,13 @@ function assertActiveRateZonePlacement(nginxBlock) {
     '切换前必须验证 App 壳和全部 release 文件可读'
   );
   assertAtomicReleaseSwitch(staticDeployBlock);
+  const syncCatalog = staticDeployBlock.indexOf('--manifest "$1/manifest.json" --output "$bundle"');
+  assert.ok(
+    staticDeployBlock.includes('flock -x /var/lock/science-lab-static-deploy.lock') &&
+      syncCatalog > previousCapture && syncCatalog < currentSwitch &&
+      staticDeployBlock.includes('mv -Tf "$backup" "$bundle"'),
+    '必须在共用发布锁内校验新资料、再切换静态目录，失败须恢复旧资料'
+  );
   const deployWithoutNewReleaseLink = staticDeployBlock.replace(NEW_RELEASE_LINK, '');
   assert.throws(
     () => assertAtomicReleaseSwitch(deployWithoutNewReleaseLink),

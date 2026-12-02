@@ -1,0 +1,10 @@
+[Unit]
+Description=Check Science Lab for published experiment updates every five minutes
+
+[Timer]
+OnCalendar=*:0/5
+Persistent=true
+Unit=science-lab-ai-context.service
+
+[Install]
+WantedBy=timers.target

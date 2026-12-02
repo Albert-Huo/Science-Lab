@@ -15,7 +15,24 @@ python3 tools/build-ai-context.py --check
 
 默认读取同级 `../HTML-`；可用 `--content-root` 指定内容仓库。构建器只读取 manifest.json 内的路径，拒绝穿越、符号链接逃逸与缺失文件。解析静态 HTML 和已知的纯字面量实验对象/步骤数组，不执行页面 JavaScript。构建失败不会覆盖原资料包。`--check` 不写入，发现来源过期时退出非零。
 
-当前138个实验都有可提取资料。其中“初中物理实验59”“地球为什么是圆的”“冰块取火”“银河系”文字较少，10项发生长度/条目截断；实验66的一组动态引用步骤无法离线解析，但保留其他静态说明。构建器报告这些限制。步骤片段可能来自不同模式或多处源码，不保证是当前模式的连续顺序，系统提示要求冲突时先澄清。这个自动资料包不等同于人工审定教案；优先由内容维护者在源页面补充稀疏资料，然后重建。70个初中物理实验已接入提问时的模式、关卡、任务和可用文字读数；未上报的读数、图像、操作和点击位置仍然未知。
+生成器会报告资料为空、文字较少、内容截断和无法静态提取的动态数组。步骤片段可能来自不同模式或多处源码，系统提示要求冲突时先澄清。源页面补充说明后会随下次同步进入问答资料。70 个初中物理实验支持实时状态，其他实验可以使用文字资料答疑。
+
+## 自动同步已发布实验
+
+生产的 `science-lab-ai-context.timer` 每五分钟检查一次当前实验馆清单和内容仓库最近一次成功的 GitHub Pages 发布。两者都与上次相同时，任务跳过下载。任一变化时，任务按完整提交 SHA 下载公开源，复用生成器处理清单中的 HTML，通过 API 资料校验后原子替换 `/var/lib/science-lab-ai-context/ai-context.json`。生成失败会保留上次可用资料并在 systemd 日志中报告。API 会在请求时加载经校验的新版资料，无需为内容更新重启服务。
+
+安装同步任务时，把 `tools/sync-ai-context.py` 和 `tools/build-ai-context.py` 安装到 `/opt/science-lab-ai-context/`。把 `server/ai-context/` 中的 service 和 timer 安装到 `/etc/systemd/system/`，把 `science-lab-api-context.conf` 安装为 API 的 `/etc/systemd/system/science-lab-api.service.d/context.conf`。任务沿用现网 Python 3.9、Node 22、`science-lab` 用户和 `/var/lock/science-lab-static-deploy.lock` 发布锁。先校验 units，启动一次同步，再加载包含 `ai-context-policy.js` 的 API release，最后启用定时任务。
+
+```bash
+systemctl start science-lab-ai-context.service
+systemctl enable --now science-lab-ai-context.timer
+systemctl list-timers science-lab-ai-context.timer
+journalctl -u science-lab-ai-context.service -n 20 --no-pager
+```
+
+新增、移除或改名时先发布内容，再按 [静态发布流程](aliyun-deploy.md#3-部署-app-静态页面) 对候选清单预生成并校验资料，然后切换实验馆目录。只更新既有 HTML 时，Pages 发布成功后由定时任务同步。回退目录时用相同的资料预生成和切换步骤。如果旧目录引用的 HTML 已下架，先恢复内容发布。
+
+暂停同步用 `systemctl disable --now science-lab-ai-context.timer`。要恢复旧资料，在共用发布锁下用已验证的旧包原子替换状态文件。撤掉 API 配置时，重启后的 API 使用随 release 发布的资料包。
 
 ## 额度与费用
 
@@ -50,7 +67,7 @@ Redis最低需要支持TIME、EVAL、字符串计数、PEXPIRE与有序集合。
 
 ## 发布与回退
 
-1. 本地构建资料并检查，运行下方测试。API完整发布 `server.js`、`ai-policy.js`、`ai-live-state.js`、`ai-quota.js`、`ai-context.json`、现有db.js/schema.sql、package.json/package-lock.json；依赖执行 `npm ci --omit=dev`，Node需18.19+（建议沿用现网22）。不得仅替换server.js。
+1. 本地构建资料并检查，运行下方测试。API完整发布 `server.js`、`ai-policy.js`、`ai-context-policy.js`、`ai-live-state.js`、`ai-quota.js`、`ai-context.json`、现有db.js/schema.sql、package.json/package-lock.json；依赖执行 `npm ci --omit=dev`，Node需18.19+（建议沿用现网22）。不得仅替换server.js。
 2. 运维先准备Redis、持久化和私密环境变量，验证连接与配置。保留原API release和配置备份；2026-09-10发布已复用现有Redis程序部署独立额度实例，后续发布应保留其数据和稳定密钥，不重新初始化。
 3. 实时状态版本先发布内容站共享状态脚本与70页引用，再发布API并检查健康与一条受控AI请求，最后发布静态页面。静态清单包含ai-chat.js；index、sw、experiment-scroll版本统一v0.8.12。Nginx保留精确AI路径、真实IP转发、SSE无缓冲以及匿名日志；Cookie和额度响应头不能被缓存或丢弃。详情见aliyun-deploy.md。
 4. 新前端依赖服务端生成提示词：如回退API，须先回退静态页面到旧客户端；只回退静态页面且保留新API可兼容。资料和策略模块随API成组回退；不得清空Redis键来“修复”故障。
