@@ -72,6 +72,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);
   gap:8px;padding:0 10px;font-size:14px;}
 #hudTag{color:var(--acc2);white-space:nowrap;flex:none;}
 #hudTitle{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--txt);}
+#hudSeriesShort{display:none;flex:1;min-width:0;color:var(--txt);white-space:nowrap}
 #hudIdx{color:var(--txt2);white-space:nowrap;flex:none;font-variant-numeric:tabular-nums;}
 /* ---------- content scroll handle ---------- */
 #scrollHandle{display:none;position:fixed;right:max(18px,env(safe-area-inset-right));z-index:30;width:30px;touch-action:none;user-select:none;
@@ -345,7 +346,11 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);
   .catalog-collapsed .page iframe{max-width:none;}
   #btnPresentation{display:flex;}
 }
-@media (max-width:600px){#hudTag{display:none;}}
+@media (max-width:600px){
+  #hudTag,#hudInner[data-kinematics] #hudTitle{display:none;}
+  #hudInner[data-kinematics] #hudSeriesShort{display:block;}
+}
+@media (max-width:360px){#hudInner[data-kinematics] #hudIdx{display:none;}}
 .presentation-mode #panelCat,.presentation-mode #btnUser,.presentation-mode #btnShare,
 .presentation-mode #btnCat,.presentation-mode #hudTag,.presentation-mode #hudIdx,
 .presentation-mode #installGuide{display:none;}
@@ -371,7 +376,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);
 <div id="hud">
   <button class="hud-btn" id="btnUser" title="我的">👤</button>
   <div id="hudStrip"><div id="hudInner">
-    <span id="hudTag">物理 · 初中</span><span id="hudTitle"></span><span id="hudIdx">1/1</span>
+    <span id="hudTag">物理 · 初中</span><span id="hudTitle"></span><span id="hudSeriesShort" aria-hidden="true"></span><span id="hudIdx">1/1</span>
   </div></div>
   <button class="hud-btn share-btn" id="btnShare" type="button" aria-label="分享当前实验" title="复制当前实验链接" disabled>分享</button>
   <button class="hud-btn" id="btnPresentation" type="button" aria-pressed="false" title="收起目录，专注展示当前实验" disabled>专注展示</button>
@@ -529,11 +534,11 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);
 
 <div id="toast"></div>
 
-<script src="catalog-control.js?app=v0.8.24"></script>
+<script src="catalog-control.js?app=v0.8.26"></script>
 <script src="content-source.js"></script>
-<script src="product-analytics.js?app=v0.8.24"></script>
-<script src="experiment-scroll.js?app=v0.8.24"></script>
-<script src="ai-chat.js?app=v0.8.24"></script>
+<script src="product-analytics.js?app=v0.8.26"></script>
+<script src="experiment-scroll.js?app=v0.8.26"></script>
+<script src="ai-chat.js?app=v0.8.26"></script>
 <script>
 /* 联系入口独立于实验清单初始化，空目录时也可使用。 */
 (()=>{
@@ -656,7 +661,12 @@ function initialExperimentIndex(sourceManifest,experiments,savedPath,savedIndex,
   const requested=sharedExperimentIndex(experiments,search);
   return requested>=0?requested:CatalogControl.initialIndex(sourceManifest,experiments,savedPath,savedIndex);
 }
-function experimentShareUrl(pageHref,path){
+function kinematicsPath(task){
+  if(task==='01') return 'physics-high/测量做直线运动物体的瞬时速度.html';
+  if(task==='02'||task==='03') return 'physics-high/探究小车速度随时间变化的规律.html';
+  return null;
+}
+function experimentShareUrl(pageHref,path,task){
   const page=new URL(pageHref);
   const url=new URL(page.pathname,page.origin);
   if(['localhost','127.0.0.1'].includes(page.hostname)){
@@ -664,6 +674,7 @@ function experimentShareUrl(pageHref,path){
     if(base.startsWith('/')) url.searchParams.set('base',base);
   }
   url.searchParams.set('experiment',path);
+  if(task==='03'&&path===kinematicsPath(task)) url.searchParams.set('task',task);
   return url.href;
 }
 document.documentElement.classList.toggle('catalog-collapsed',safeGet(LS.catalog)==='1');
@@ -717,6 +728,68 @@ const pages = MANIFEST.map((it,i)=>{
 });
 function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 
+/* ---------- paper-tape experiment series ---------- */
+const kinematicsChannel='xingnian-kinematics-series';
+const seriesTitle={
+  '02':'探究匀变速直线运动的特点',
+  '03':'测量匀变速直线运动物体的加速度'
+};
+const compactKinematics=matchMedia('(max-width:600px)');
+const seriesShort={'01':'瞬时速度','02':'运动规律','03':'测量加速度'};
+let cartTask=MANIFEST[cur].path===kinematicsPath('03')&&qs.get('task')==='03'?'03':'02';
+function currentTitle(){
+  const item=MANIFEST[cur];
+  return item.path===kinematicsPath('02')?seriesTitle[cartTask]:item.title;
+}
+function syncKinematicsFrame(frame,index){
+  const path=MANIFEST[index].path;
+  const task=path===kinematicsPath('01')?'01':path===kinematicsPath('02')?cartTask:null;
+  if(task&&frame?.contentWindow){
+    frame.contentWindow.postMessage({channel:kinematicsChannel,task,fullTitleInContent:compactKinematics.matches},
+      new URL(frame.src,location.href).origin);
+  }
+}
+compactKinematics.addEventListener('change',()=>{
+  const frame=pages[cur].querySelector('iframe[data-scroll-loaded="1"]');
+  if(frame) syncKinematicsFrame(frame,cur);
+});
+function renderExperimentTitle(){
+  const item=MANIFEST[cur],title=currentTitle();
+  document.title=title+' · 星年实验馆';
+  const url=new URL(location.href);
+  url.searchParams.set('experiment',item.path);
+  if(item.path===kinematicsPath('03')&&cartTask==='03')url.searchParams.set('task',cartTask);
+  else url.searchParams.delete('task');
+  try{ history.replaceState(null,'',url.href); }
+  catch(error){ console.warn('实验地址更新失败：'+error.message); }
+  const task=item.path===kinematicsPath('01')?'01':item.path===kinematicsPath('02')?cartTask:null;
+  document.getElementById('hudInner').toggleAttribute('data-kinematics',Boolean(task));
+  document.getElementById('hudSeriesShort').textContent=task?seriesShort[task]:'';
+  document.getElementById('hudTitle').textContent=title;
+}
+window.addEventListener('message',event=>{
+  if(event.data?.channel!==kinematicsChannel) return;
+  const frame=pages[cur].querySelector('iframe');
+  if(!frame||event.source!==frame.contentWindow||event.origin!==new URL(frame.src,location.href).origin) return;
+  const from=MANIFEST[cur].path;
+  if(from!==kinematicsPath('01')&&from!==kinematicsPath('02')) return;
+  const task=event.data.task,target=kinematicsPath(task);
+  if(!target) return;
+  const index=MANIFEST.findIndex(item=>item.path===target);
+  if(index<0) return;
+  if(task!=='01') cartTask=task;
+  if(index===cur){
+    renderExperimentTitle();
+    return;
+  }
+  // These two experiments can be far apart in the feed.
+  const transition=track.style.transition;
+  track.style.transition='none';
+  goTo(index);
+  track.getBoundingClientRect();
+  track.style.transition=transition;
+});
+
 /* ---------- experiment activity ---------- */
 let experimentActivitySequence = 0;
 function notifyExperimentActivity(frame,active){
@@ -741,13 +814,17 @@ function mount(i){
   const p=pages[i];
   if(!p.querySelector('iframe')){
     const f=document.createElement('iframe');
-    f.src = CONTENT_BASE + MANIFEST[i].path;
+    const path=MANIFEST[i].path;
+    const series=path===kinematicsPath('01')||path===kinematicsPath('02');
+    const taskQuery=path===kinematicsPath('03')&&cartTask==='03'?'&task=03':'';
+    f.src = CONTENT_BASE + path + (series?'?series-host=1'+taskQuery:'');
     f.id='experiment-frame-'+i;
     f.loading='lazy';
     f.addEventListener('load',()=>{
       f.dataset.scrollLoaded='1';
       const ph=p.querySelector('.ph'); if(ph) ph.remove();
       notifyExperimentActivity(f,i===cur&&!document.hidden);
+      if(i===cur) syncKinematicsFrame(f,i);
       if(i===cur) activateScroll();
     });
     p.appendChild(f);
@@ -771,14 +848,10 @@ function render(){
   }
   syncExperimentActivity();
   const it=MANIFEST[cur];
-  document.title=it.title+' · 星年实验馆';
-  try{
-    const url=new URL(location.href);
-    url.searchParams.set('experiment',it.path);
-    history.replaceState(null,'',url.href);
-  }catch(error){ console.warn('实验地址更新失败：'+error.message); }
+  renderExperimentTitle();
+  const activeFrame=pages[cur].querySelector('iframe[data-scroll-loaded="1"]');
+  if(activeFrame) syncKinematicsFrame(activeFrame,cur);
   document.getElementById('hudTag').textContent = it.subject+' · '+it.level;
-  document.getElementById('hudTitle').textContent = it.title;
   document.getElementById('hudIdx').textContent = (cur+1)+'/'+MANIFEST.length;
   document.getElementById('btnPrev').disabled = cur===0;
   document.getElementById('btnNext').disabled = cur===MANIFEST.length-1;
@@ -970,7 +1043,6 @@ const AI_DEFAULTS={byok:false,endpoint:'https://api.deepseek.com/chat/completion
 function defaultBase(){
   if(!/^https?:$/.test(location.protocol)) return '';
   if(/\.github\.io$/.test(location.hostname)) return '';
-  if(location.hostname==='lab.xingnian.net.cn') return 'https://api.xingnian.net.cn';
   return location.origin+'/api';
 }
 function aiCfg(){
@@ -1378,7 +1450,7 @@ async function copyExperimentLink(url,title){
 }
 document.getElementById('btnShare').addEventListener('click',()=>{
   const item=MANIFEST[cur];
-  copyExperimentLink(experimentShareUrl(location.href,item.path),item.title);
+  copyExperimentLink(experimentShareUrl(location.href,item.path,cartTask),currentTitle());
 });
 document.getElementById('shareClose').addEventListener('click',()=>document.getElementById('shareDialog').close());
 document.getElementById('shareDialog').addEventListener('close',()=>document.getElementById('btnShare').focus({preventScroll:true}));

@@ -63,6 +63,15 @@ test('中文路径往返且生产分享不携带其他查询、hash或凭据', (
   assert.equal(api.sharedExperimentIndex(published, shared.search), 1);
 });
 
+test('只为小车实验保留第3项分享入口', () => {
+  const { api } = harness();
+  const home = 'https://lab.xingnian.net.cn/?task=03';
+  const cartPath = 'physics-high/探究小车速度随时间变化的规律.html';
+  assert.equal(new URL(api.experimentShareUrl(home, cartPath, '03')).searchParams.get('task'), '03');
+  assert.equal(new URL(api.experimentShareUrl(home, cartPath, '02')).searchParams.has('task'), false);
+  assert.equal(new URL(api.experimentShareUrl(home, source[0].path, '03')).searchParams.has('task'), false);
+});
+
 test('本地联调分享只保留已验证的根相对base', () => {
   const { api } = harness();
   for (const hostname of ['localhost', '127.0.0.1']) {
