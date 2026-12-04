@@ -154,10 +154,10 @@ test('个位编号统一为01至09，新旧数字搜索均保留原学习入口'
   }
 });
 
-test('高中物理清单与公开卡片包含二十九个实验，暂存库不进入目录', () => {
+test('高中物理清单与公开卡片包含三十一个实验页面，暂存库不进入目录', () => {
   const control = JSON.parse(fs.readFileSync(path.join(root, 'catalog-control.json'), 'utf8'));
   const high = manifest.filter(entry => entry.path.startsWith('physics-high/'));
-  assert.equal(high.length, 29);
+  assert.equal(high.length, 31);
   const rules = Object.keys(control.experiments).filter(path => path.startsWith('physics-high/'));
   assert.deepEqual(high.map(entry => entry.path).sort(), rules.sort());
   const published = CatalogControl.apply(manifest, control).experiments;
@@ -173,9 +173,9 @@ test('高中目录按知识主题归类，保留每项的导航索引和主题�
     ['机械能', ['验证机械能守恒定律']],
     ['机械振动与波', ['用单摆测量重力加速度']],
     ['静电场与电容', ['库仑扭秤实验', '观察电容器的充放电现象']],
-    ['电路与电学测量', ['使用多用电表测量电压和电流', '使用多用电表测量电阻', '探究导体电阻与长度、横截面积及材料的关系', '测量电池的电动势和内阻', '测量金属丝的电阻率']],
+    ['电路与电学测量', ['使用多用电表测量电压和电流', '使用多用电表测量电阻', '探究导体电阻与长度、横截面积及材料的关系', '测量电池的电动势和内阻', '测量金属丝的电阻率', '利用多用电表检测和排除电路故障']],
     ['电磁感应', ['探究变压器原副线圈电压与匝数的关系', '探究感应电流的方向']],
-    ['光学', ['测量玻璃的折射率', '用双缝干涉测量光的波长', '观察光的全反射现象']],
+    ['光学', ['测量玻璃的折射率', '用双缝干涉测量光的波长', '观察光的全反射现象', '探究光的折射定律']],
     ['热学', ['探究气体等温变化的规律', '用油膜法估测油酸分子的大小']],
     ['测量与实验基本操作', ['长度的测量及其测量工具的选用']],
     ['传感器与自动控制', ['利用传感器制作简单的自动控制装置']],
@@ -209,6 +209,9 @@ test('高中目录按知识主题归类，保留每项的导航索引和主题�
     ['光控开关 继电器', '利用传感器制作简单的自动控制装置'],
     ['作用力与反作用力 双测力计', '探究牛顿第三定律'],
     ['临界角 半圆玻璃', '观察光的全反射现象'],
+    ['测量匀变速直线运动物体的加速度', '探究小车速度随时间变化的规律'],
+    ['灯座 电路故障', '利用多用电表检测、排除电路故障'],
+    ['正弦比 半圆玻璃', '探究光的折射定律'],
   ]) {
     const found = indexes.map(index => published[index]).filter(entry => CatalogControl.matchesSearch(entry, query));
     assert.deepEqual(found.map(entry => entry.title), [title]);
