@@ -1861,6 +1861,21 @@
   "description": "用双测力计和单测力计将拉环拉到同一点，比较合力与分力作图。"
  },
  {
+  "path": "physics-high/探究产生感应电流的条件.html",
+  "title": "探究产生感应电流的条件",
+  "subject": "物理",
+  "level": "高中",
+  "topic": "电磁感应",
+  "topicOrder": 6,
+  "keywords": [
+   "感应电流",
+   "感应条件",
+   "双线圈",
+   "磁通量"
+  ],
+  "description": "操作套合双线圈、开关与滑动变阻器，比较磁通变化和回路闭合的作用。"
+ },
+ {
   "path": "physics-high/探究光的折射定律.html",
   "title": "探究光的折射定律",
   "subject": "物理",
@@ -1890,6 +1905,21 @@
    "牛顿第二定律"
   ],
   "description": "补偿阻力后释放小车，用纸带求加速度，分别比较拉力与小车质量的影响。"
+ },
+ {
+  "path": "physics-high/探究单摆周期与摆长之间的关系.html",
+  "title": "探究单摆周期与摆长之间的关系",
+  "subject": "物理",
+  "level": "高中",
+  "topic": "机械振动与波",
+  "topicOrder": 3,
+  "keywords": [
+   "单摆",
+   "摆长",
+   "周期",
+   "摆动"
+  ],
+  "description": "改变单摆摆长并测多次摆动时间，比较摆长与周期的关系。"
  },
  {
   "path": "physics-high/探究变压器原副线圈电压与匝数的关系.html",
@@ -1923,6 +1953,21 @@
    "控制变量"
   ],
   "description": "逐一改变小球质量、运动半径和角速度，用向心力演示器的标尺比较力的大小。"
+ },
+ {
+  "path": "physics-high/探究安培力的方向与电流方向和磁场方向的关系.html",
+  "title": "探究安培力的方向与电流方向、磁场方向的关系",
+  "subject": "物理",
+  "level": "高中",
+  "topic": "磁场与磁力",
+  "topicOrder": 11,
+  "keywords": [
+   "安培力",
+   "磁场方向",
+   "电流方向",
+   "左手定则"
+  ],
+  "description": "独立反转电流或磁场，通过悬挂导体的偏转判断安培力方向。"
  },
  {
   "path": "physics-high/探究导体电阻与长度、横截面积及材料的关系.html",
@@ -1975,6 +2020,21 @@
   "description": "同步释放两球比较落地时刻，再用描点法分析平抛的水平和竖直运动。"
  },
  {
+  "path": "physics-high/探究弹性碰撞和非弹性碰撞的特点.html",
+  "title": "探究弹性碰撞和非弹性碰撞的特点",
+  "subject": "物理",
+  "level": "高中",
+  "topic": "力与运动",
+  "topicOrder": 1,
+  "keywords": [
+   "弹性碰撞",
+   "非弹性碰撞",
+   "动量",
+   "动能"
+  ],
+  "description": "保持小车质量和入射速度，比较弹性碰撞和粘连后的总动量与动能。"
+ },
+ {
   "path": "physics-high/探究弹簧弹力与形变量的关系.html",
   "title": "探究弹簧弹力与形变量的关系",
   "subject": "物理",
@@ -2004,6 +2064,22 @@
    "线圈"
   ],
   "description": "校准检流计，插拔磁铁的两极，观察感应电流方向及表针回零。"
+ },
+ {
+  "path": "physics-high/探究气体的等压变化和等容变化规律.html",
+  "title": "探究气体的等压变化、等容变化规律",
+  "subject": "物理",
+  "level": "高中",
+  "topic": "热学",
+  "topicOrder": 8,
+  "keywords": [
+   "等压变化",
+   "等容变化",
+   "盖吕萨克",
+   "查理定律",
+   "气体"
+  ],
+  "description": "分别保持压强或体积不变，记录多组温度与体积、压强的读数。"
  },
  {
   "path": "physics-high/探究气体等温变化的规律.html",
@@ -2038,6 +2114,35 @@
   "description": "将两个弹簧测力计对钩，比较不同拉力和方向下两表的同步读数。"
  },
  {
+  "path": "physics-high/探究物体做曲线运动的条件.html",
+  "title": "探究物体做曲线运动的条件",
+  "subject": "物理",
+  "level": "高中",
+  "topic": "运动学",
+  "topicOrder": 0,
+  "keywords": [
+   "曲线运动",
+   "合力",
+   "速度方向"
+  ],
+  "description": "比较合力与速度在不同方向时产生的运动轨迹。"
+ },
+ {
+  "path": "physics-high/探究碰撞中的不变量.html",
+  "title": "探究碰撞中的不变量",
+  "subject": "物理",
+  "level": "高中",
+  "topic": "力与运动",
+  "topicOrder": 1,
+  "keywords": [
+   "碰撞",
+   "动量",
+   "光门",
+   "气垫导轨"
+  ],
+  "description": "让小车在气垫导轨上碰撞，由光门数据计算碰撞前后的总动量。"
+ },
+ {
   "path": "physics-high/探究自由落体运动的规律.html",
   "title": "探究自由落体运动的规律",
   "subject": "物理",
@@ -2051,6 +2156,66 @@
    "重力加速度"
   ],
   "description": "用打点计时器采集落体纸带，读取点距并作速度—时间图像。"
+ },
+ {
+  "path": "physics-high/探究运动的合成与分解.html",
+  "title": "探究运动的合成与分解",
+  "subject": "物理",
+  "level": "高中",
+  "topic": "运动学",
+  "topicOrder": 0,
+  "keywords": [
+   "运动合成",
+   "运动分解",
+   "红蜡块",
+   "参考系"
+  ],
+  "description": "观察红蜡块在静止和横移玻璃管中的等时点，比较水平与竖直位移。"
+ },
+ {
+  "path": "physics-high/描绘简谐运动的图像.html",
+  "title": "描绘简谐运动的图像",
+  "subject": "物理",
+  "level": "高中",
+  "topic": "机械振动与波",
+  "topicOrder": 3,
+  "keywords": [
+   "简谐运动",
+   "振动图像",
+   "位移",
+   "时间"
+  ],
+  "description": "记录弹簧振子的等时位置，逐段生成位移—时间图像。"
+ },
+ {
+  "path": "physics-high/描绘静电场中的等势线.html",
+  "title": "描绘静电场中的等势线",
+  "subject": "物理",
+  "level": "高中",
+  "topic": "静电场与电容",
+  "topicOrder": 4,
+  "keywords": [
+   "等势线",
+   "导电纸",
+   "等势点",
+   "电压表"
+  ],
+  "description": "用两支探针找出相同电势的点，在导电纸上描出两条等势线。"
+ },
+ {
+  "path": "physics-high/模拟常见电场的电场线分布.html",
+  "title": "模拟常见电场的电场线分布",
+  "subject": "物理",
+  "level": "高中",
+  "topic": "静电场与电容",
+  "topicOrder": 4,
+  "keywords": [
+   "电场线",
+   "蓖麻油",
+   "纤维",
+   "同种异种电荷"
+  ],
+  "description": "用蓖麻油中的纤维观察典型静电场，用探针判断局部电场方向。"
  },
  {
   "path": "physics-high/测量做直线运动物体的瞬时速度.html",
@@ -2099,6 +2264,21 @@
    "拟合"
   ],
   "description": "改变滑动变阻器的负载，记录成对电压和电流，由图线求电动势和内阻。"
+ },
+ {
+  "path": "physics-high/测量自由落体加速度.html",
+  "title": "测量自由落体加速度",
+  "subject": "物理",
+  "level": "高中",
+  "topic": "运动学",
+  "topicOrder": 0,
+  "keywords": [
+   "自由落体",
+   "打点计时器",
+   "纸带",
+   "重力加速度"
+  ],
+  "description": "读取自由落体纸带的计数点，用位置或速度的变化计算重力加速度。"
  },
  {
   "path": "physics-high/测量金属丝的电阻率.html",
@@ -2169,6 +2349,66 @@
   "description": "标定一滴油酸溶液的体积，在水面铺膜并描边数格，估测分子大小。"
  },
  {
+  "path": "physics-high/研究受迫振动的频率.html",
+  "title": "研究受迫振动的频率",
+  "subject": "物理",
+  "level": "高中",
+  "topic": "机械振动与波",
+  "topicOrder": 3,
+  "keywords": [
+   "受迫振动",
+   "固有频率",
+   "驱动频率",
+   "稳态"
+  ],
+  "description": "用变速电机驱动两组弹簧，从同一观测窗比较驱动和钩码频率。"
+ },
+ {
+  "path": "physics-high/研究超重和失重现象.html",
+  "title": "研究超重和失重现象",
+  "subject": "物理",
+  "level": "高中",
+  "topic": "力与运动",
+  "topicOrder": 1,
+  "keywords": [
+   "超重",
+   "失重",
+   "电梯",
+   "支持力",
+   "加速度"
+  ],
+  "description": "在电梯内观察电子秤，比较启动、匀速和减速时的示数。"
+ },
+ {
+  "path": "physics-high/观察做曲线运动物体的速度方向.html",
+  "title": "观察做曲线运动物体的速度方向",
+  "subject": "物理",
+  "level": "高中",
+  "topic": "运动学",
+  "topicOrder": 0,
+  "keywords": [
+   "曲线运动",
+   "瞬时速度",
+   "切线"
+  ],
+  "description": "切换观察位置，比较轨迹与物体脱离约束后的瞬时运动方向。"
+ },
+ {
+  "path": "physics-high/观察光的偏振现象.html",
+  "title": "观察光的偏振现象",
+  "subject": "物理",
+  "level": "高中",
+  "topic": "光学",
+  "topicOrder": 7,
+  "keywords": [
+   "光的偏振",
+   "偏振片",
+   "透振方向",
+   "马吕斯定律"
+  ],
+  "description": "转动单片与双片偏振片，比较不同相对角度下的透射强度。"
+ },
+ {
   "path": "physics-high/观察光的全反射现象.html",
   "title": "观察光的全反射现象",
   "subject": "物理",
@@ -2183,6 +2423,144 @@
    "入射角"
   ],
   "description": "转动光源，比较玻璃射向空气时的部分折射、临界状态和全反射，再交换入射方向。"
+ },
+ {
+  "path": "physics-high/观察光的干涉现象.html",
+  "title": "观察光的干涉现象",
+  "subject": "物理",
+  "level": "高中",
+  "topic": "光学",
+  "topicOrder": 7,
+  "keywords": [
+   "光的干涉",
+   "双缝",
+   "明暗条纹",
+   "相干光"
+  ],
+  "description": "让激光照射双缝，通过遮挡与调整光路观察屏上明暗条纹。"
+ },
+ {
+  "path": "physics-high/观察光的衍射现象.html",
+  "title": "观察光的衍射现象",
+  "subject": "物理",
+  "level": "高中",
+  "topic": "光学",
+  "topicOrder": 7,
+  "keywords": [
+   "光的衍射",
+   "单缝",
+   "中央亮带",
+   "暗纹"
+  ],
+  "description": "改变单缝宽度，在同一光屏上观察中央亮带，并用遮光作对照。"
+ },
+ {
+  "path": "physics-high/观察共振现象.html",
+  "title": "观察共振现象",
+  "subject": "物理",
+  "level": "高中",
+  "topic": "机械振动与波",
+  "topicOrder": 3,
+  "keywords": [
+   "共振",
+   "主动摆",
+   "从摆",
+   "振幅"
+  ],
+  "description": "更换主动摆摆长，比较两个从摆在同一观察时间内的最大位移。"
+ },
+ {
+  "path": "physics-high/观察布朗运动.html",
+  "title": "观察布朗运动",
+  "subject": "物理",
+  "level": "高中",
+  "topic": "热学",
+  "topicOrder": 8,
+  "keywords": [
+   "布朗运动",
+   "显微镜",
+   "炭粒",
+   "温度",
+   "随机运动"
+  ],
+  "description": "在显微视野锁定同一炭粒，按等时隔标记位置并比较冷暖样本。"
+ },
+ {
+  "path": "physics-high/观察带电粒子在电场中的运动.html",
+  "title": "观察带电粒子在电场中的运动",
+  "subject": "物理",
+  "level": "高中",
+  "topic": "静电场与电容",
+  "topicOrder": 4,
+  "keywords": [
+   "电子束",
+   "电场偏转",
+   "匀强电场",
+   "荧光屏"
+  ],
+  "description": "改变平行板的电压，比较电子束在电场中的弯曲方向、落点和撞板条件。"
+ },
+ {
+  "path": "physics-high/观察带电粒子在磁场中的运动径迹.html",
+  "title": "观察带电粒子在磁场中的运动径迹",
+  "subject": "物理",
+  "level": "高中",
+  "topic": "磁场与磁力",
+  "topicOrder": 11,
+  "keywords": [
+   "带电粒子",
+   "圆弧径迹",
+   "半径",
+   "励磁线圈",
+   "洛伦兹力"
+  ],
+  "description": "分别改变加速电压与磁场，比较电子径迹的半径和弯曲方向。"
+ },
+ {
+  "path": "physics-high/观察弹簧振子的运动.html",
+  "title": "观察弹簧振子的运动",
+  "subject": "物理",
+  "level": "高中",
+  "topic": "机械振动与波",
+  "topicOrder": 3,
+  "keywords": [
+   "弹簧振子",
+   "平衡位置",
+   "振幅",
+   "周期"
+  ],
+  "description": "把弹簧振子拉离平衡位置后释放，观察往返运动和不同初始位移。"
+ },
+ {
+  "path": "physics-high/观察激光的特性.html",
+  "title": "观察激光的特性",
+  "subject": "物理",
+  "level": "高中",
+  "topic": "光学",
+  "topicOrder": 7,
+  "keywords": [
+   "激光",
+   "发散角",
+   "光斑",
+   "方向性",
+   "能量集中"
+  ],
+  "description": "在相同距离与接收孔下比较激光和普通光源的光斑与接收比例。"
+ },
+ {
+  "path": "physics-high/观察电子束在磁场中的偏转.html",
+  "title": "观察电子束在磁场中的偏转",
+  "subject": "物理",
+  "level": "高中",
+  "topic": "磁场与磁力",
+  "topicOrder": 11,
+  "keywords": [
+   "电子束",
+   "磁偏转",
+   "洛伦兹力",
+   "荧光板"
+  ],
+  "description": "移动并翻转磁铁，观察荧光板上的电子束直行、偏转和反向偏转。"
  },
  {
   "path": "physics-high/观察电容器的充放电现象.html",
@@ -2200,6 +2578,35 @@
    "RC电路"
   ],
   "description": "切换充电、开路和放电，观察电流方向及电容器两端电压随时间的变化。"
+ },
+ {
+  "path": "physics-high/观察通电导线周围的磁场分布.html",
+  "title": "观察通电导线周围的磁场分布",
+  "subject": "物理",
+  "level": "高中",
+  "topic": "磁场与磁力",
+  "topicOrder": 11,
+  "keywords": [
+   "通电导线",
+   "磁针",
+   "铁屑",
+   "电流方向"
+  ],
+  "description": "给穿过观察板的导线通电，用铁屑和磁针比较接通前后及电流反向的磁场。"
+ },
+ {
+  "path": "physics-high/观察静电感应现象.html",
+  "title": "观察静电感应现象",
+  "subject": "物理",
+  "level": "高中",
+  "topic": "静电场与电容",
+  "topicOrder": 4,
+  "keywords": [
+   "静电感应",
+   "导体",
+   "电荷分布"
+  ],
+  "description": "移近与移开带电体，观察导体上的电荷重新分布。"
  },
  {
   "path": "physics-high/长度的测量及其测量工具的选用.html",
@@ -2252,6 +2659,21 @@
    "纸带"
   ],
   "description": "用打点纸带估算重物在两处的速度，比较重力势能减少量与动能增加量。"
+ },
+ {
+  "path": "physics-high/验证闭合电路欧姆定律.html",
+  "title": "验证闭合电路欧姆定律",
+  "subject": "物理",
+  "level": "高中",
+  "topic": "电路与电学测量",
+  "topicOrder": 5,
+  "keywords": [
+   "闭合电路",
+   "欧姆定律",
+   "内阻",
+   "路端电压"
+  ],
+  "description": "调整外电路电阻，记录电流与路端电压，比较电源电动势与内阻。"
  },
  {
   "path": "physics-popular-science/三个宇宙速度交互版.html",
