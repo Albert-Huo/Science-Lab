@@ -154,10 +154,10 @@ test('个位编号统一为01至09，新旧数字搜索均保留原学习入口'
   }
 });
 
-test('高中物理清单与公开卡片包含七十七个实验页面，暂存库不进入目录', () => {
+test('高中物理清单与公开卡片包含七十九个实验页面，暂存库不进入目录', () => {
   const control = JSON.parse(fs.readFileSync(path.join(root, 'catalog-control.json'), 'utf8'));
   const high = manifest.filter(entry => entry.path.startsWith('physics-high/'));
-  assert.equal(high.length, 77);
+  assert.equal(high.length, 79);
   const rules = Object.keys(control.experiments).filter(path => path.startsWith('physics-high/'));
   assert.deepEqual(high.map(entry => entry.path).sort(), rules.sort());
   const published = CatalogControl.apply(manifest, control).experiments;
@@ -180,7 +180,7 @@ test('高中目录按知识主题归类，保留每项的导航索引和主题�
     ['测量与实验基本操作', ['长度的测量及其测量工具的选用']],
     ['传感器与自动控制', ['利用传感器制作简单的自动控制装置', '观察常见传感器的工作原理']],
     ['磁场与磁力', ['观察通电导线周围的磁场分布', '探究安培力的方向与电流方向和磁场方向的关系', '观察电子束在磁场中的偏转', '观察带电粒子在磁场中的运动径迹']],
-    ['近代物理', ['观察阴极射线及原子光谱']],
+    ['近代物理', ['观察阴极射线及原子光谱', '模拟α粒子散射实验', '观察光电效应现象']],
   ];
   const control = JSON.parse(fs.readFileSync(path.join(root, 'catalog-control.json'), 'utf8'));
   const published = CatalogControl.apply(manifest, control).experiments;
