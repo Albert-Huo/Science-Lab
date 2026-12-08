@@ -154,10 +154,10 @@ test('个位编号统一为01至09，新旧数字搜索均保留原学习入口'
   }
 });
 
-test('高中物理清单与公开卡片包含七十五个实验页面，暂存库不进入目录', () => {
+test('高中物理清单与公开卡片包含七十七个实验页面，暂存库不进入目录', () => {
   const control = JSON.parse(fs.readFileSync(path.join(root, 'catalog-control.json'), 'utf8'));
   const high = manifest.filter(entry => entry.path.startsWith('physics-high/'));
-  assert.equal(high.length, 75);
+  assert.equal(high.length, 77);
   const rules = Object.keys(control.experiments).filter(path => path.startsWith('physics-high/'));
   assert.deepEqual(high.map(entry => entry.path).sort(), rules.sort());
   const published = CatalogControl.apply(manifest, control).experiments;
@@ -178,8 +178,9 @@ test('高中目录按知识主题归类，保留每项的导航索引和主题�
     ['光学', ['测量玻璃的折射率', '用双缝干涉测量光的波长', '观察光的全反射现象', '探究光的折射定律', '观察光的干涉现象', '观察光的衍射现象', '观察光的偏振现象', '观察激光的特性']],
     ['热学', ['探究气体等温变化的规律', '用油膜法估测油酸分子的大小', '探究气体的等压变化和等容变化规律', '观察布朗运动', '观察晶体的各向异性和非晶体的各向同性', '观察液体的表面张力', '观察毛细现象']],
     ['测量与实验基本操作', ['长度的测量及其测量工具的选用']],
-    ['传感器与自动控制', ['利用传感器制作简单的自动控制装置']],
+    ['传感器与自动控制', ['利用传感器制作简单的自动控制装置', '观察常见传感器的工作原理']],
     ['磁场与磁力', ['观察通电导线周围的磁场分布', '探究安培力的方向与电流方向和磁场方向的关系', '观察电子束在磁场中的偏转', '观察带电粒子在磁场中的运动径迹']],
+    ['近代物理', ['观察阴极射线及原子光谱']],
   ];
   const control = JSON.parse(fs.readFileSync(path.join(root, 'catalog-control.json'), 'utf8'));
   const published = CatalogControl.apply(manifest, control).experiments;
