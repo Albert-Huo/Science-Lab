@@ -30,6 +30,11 @@ LABELS = (
     ("observations", r"实验现象|观察现象|观察要点|预期现象"),
     ("conclusions", r"实验结论|原理与结论|结论"),
 )
+CONFIG_LABELS = LABELS + (
+    ("objective", r"制作任务"),
+    ("steps", r"接线|先接线|搭建|有序测量|排查顺序|复查"),
+    ("conclusions", r"实验原理|测量原理"),
+)
 
 
 class Node:
@@ -95,11 +100,12 @@ def plain_fragment(text):
     return normalized(parser.root.text())
 
 
-def category_for(text):
+def category_for(text, structured=False):
     # Labels classify source text; we do not infer conclusions from prose.
     prefix = text[:35]
-    for category, pattern in LABELS:
-        if re.search(pattern, prefix):
+    match = re.match if structured else re.search
+    for category, pattern in CONFIG_LABELS if structured else LABELS:
+        if match(pattern, prefix):
             return category
     return None
 
@@ -110,12 +116,14 @@ def ancestors(node):
         node = node.parent
 
 
-def static_candidates(parser):
+def static_candidates(parser, structured=False):
     candidates = []
     for node in parser.nodes:
         if node.tag not in BLOCK:
             continue
         lineage = list(ancestors(node))
+        if structured and not any("explanation" in item.attrs.get("class", "").split() for item in lineage):
+            continue
         if any(item.tag in SKIP or RUNTIME.search(item.marker()) for item in lineage):
             continue
         # Extract the smallest blocks, retaining inline markup as plain text.
@@ -127,13 +135,22 @@ def static_candidates(parser):
         educational = any(EDUCATIONAL.search(item.marker()) for item in lineage)
         if not educational and node.tag not in {"p", "li"}:
             continue
-        category = category_for(text)
-        if category is None:
+        category = category_for(text, structured)
+        if structured and category is None and any(item.attrs.get("id") == "principle" for item in lineage):
+            category = "conclusions"
+        first_child = next((child for child in node.children if not isinstance(child, str) or child.strip()), None)
+        explicit_label = isinstance(first_child, Node) and first_child.tag in {"b", "strong"}
+        if category is None and (not structured or not explicit_label):
             # A heading applies only inside its own parent section.
             for section in lineage[1:]:
-                headings = [child for child in section.children if isinstance(child, Node) and re.fullmatch(r"h[1-6]", child.tag)]
+                siblings = section.children
+                if structured:
+                    # Only a preceding heading can label a block in its own section.
+                    branch = next((item for item in lineage if item.parent is section), None)
+                    siblings = siblings[:siblings.index(branch)] if branch in siblings else []
+                headings = [child for child in siblings if isinstance(child, Node) and re.fullmatch(r"h[1-6]", child.tag)]
                 if headings:
-                    category = category_for(normalized(headings[0].text()))
+                    category = category_for(normalized(headings[-1 if structured else 0].text()), structured)
                     break
         if category is None:
             if any(re.search(r"task[-_]?hint", item.marker(), re.I) for item in lineage):
@@ -142,6 +159,33 @@ def static_candidates(parser):
                 category = "steps"
         candidates.append((0 if educational else 1, category or "notes", text))
     return sorted(candidates, key=lambda row: row[0])
+
+
+def configured_task_material(parser):
+    """Read the exact declarative task-card configuration, never runtime state."""
+    configs = [node for node in parser.nodes if node.tag == "script"
+               and "data-middle-task-config" in node.attrs]
+    if not configs:
+        return None
+    if len(configs) != 1 or configs[0].attrs.get("type") != "application/json":
+        raise ValueError("Expected one JSON middle-school task configuration")
+    config = json.loads("".join(child for child in configs[0].children if isinstance(child, str)))
+    tasks = config.get("steps") if isinstance(config, dict) else None
+    if not isinstance(tasks, list) or not 0 < len(tasks) <= MAX_ITEMS:
+        raise ValueError("Invalid configured task count")
+    material = []
+    for index, task in enumerate(tasks, 1):
+        if not isinstance(task, dict) or not isinstance(task.get("title"), str) or not task["title"].strip():
+            raise ValueError("Configured task has no title")
+        title = plain_fragment(task["title"])
+        if not title:
+            raise ValueError("Configured task has no visible title")
+        hint = task.get("hint")
+        value = f"第{index}步：{title}"
+        if isinstance(hint, str) and plain_fragment(hint):
+            value += "。提示：" + plain_fragment(hint)
+        material.append(("steps", value))
+    return material
 
 
 # A lexical reader for literal lesson strings only. No eval, JS engine, imports,
@@ -209,7 +253,7 @@ def literal_value(tokens, index, depth=0):
     return result, index + 1
 
 
-def selected_lab(tokens):
+def selected_lab(tokens, include_tasks=True):
     # These legacy pages share many lessons in one source. Require the exact
     # static selector used by the page; never collect all LABS indiscriminately.
     words = [token[1] for token in tokens]
@@ -228,7 +272,7 @@ def selected_lab(tokens):
             lab = labs.get(lab_id)
             if not isinstance(lab, dict):
                 raise ValueError("Selected LAB_ID is absent")
-            return object_material(lab)
+            return object_material(lab, include_tasks)
     return []
 
 
@@ -250,7 +294,7 @@ def task_material(tasks):
     return values
 
 
-def object_material(lab):
+def object_material(lab, include_tasks=True):
     values = []
     for key, category in (("apparatusHint", "apparatus"), ("apparatus", "apparatus"), ("keyPoint", "notes"), ("conclusion", "conclusions")):
         if isinstance(lab.get(key), str):
@@ -258,17 +302,18 @@ def object_material(lab):
     for bullet in lab.get("bullets", []):
         if isinstance(bullet, str):
             text = plain_fragment(bullet)
-            values.append((category_for(text) or "notes", text))
-    values.extend(task_material(lab.get("tasks", [])))
-    for scenario in lab.get("scenarios", []):
-        if isinstance(scenario, dict):
-            for key, category in (("action", "steps"), ("note", "observations")):
-                if isinstance(scenario.get(key), str):
-                    values.append((category, plain_fragment(scenario[key])))
+            values.append((category_for(text, structured=not include_tasks) or "notes", text))
+    if include_tasks:
+        values.extend(task_material(lab.get("tasks", [])))
+        for scenario in lab.get("scenarios", []):
+            if isinstance(scenario, dict):
+                for key, category in (("action", "steps"), ("note", "observations")):
+                    if isinstance(scenario.get(key), str):
+                        values.append((category, plain_fragment(scenario[key])))
     return values
 
 
-def lesson_arrays(parser):
+def lesson_arrays(parser, include_tasks=True):
     values, unsupported = [], 0
     for node in parser.nodes:
         if node.tag != "script" or "src" in node.attrs:
@@ -276,16 +321,18 @@ def lesson_arrays(parser):
         source = "".join(child for child in node.children if isinstance(child, str))
         tokens = [(match.lastgroup, match.group()) for match in TOKEN.finditer(source) if match.lastgroup]
         try:
-            values.extend(selected_lab(tokens))
+            values.extend(selected_lab(tokens, include_tasks))
         except ValueError:
             unsupported += 1
         for start in range(len(tokens) - 3):
             if tokens[start][1] == "const" and tokens[start + 1][1] in {"LAB", "SPEC"} and [token[1] for token in tokens[start + 2:start + 4]] == ["=", "{"]:
                 try:
                     lab, _ = literal_value(tokens, start + 3)
-                    values.extend(object_material(lab))
+                    values.extend(object_material(lab, include_tasks))
                 except ValueError:
                     unsupported += 1
+        if not include_tasks:
+            continue
         for start in range(len(tokens) - 3):
             if tokens[start][1] not in {"const", "let", "var", ","} or tokens[start + 1][1] not in STEP_NAMES or [token[1] for token in tokens[start + 2:start + 4]] != ["=", "["]:
                 continue
@@ -327,19 +374,27 @@ def lesson_arrays(parser):
     return values, unsupported
 
 
-def extract(html):
+def extract(html, use_task_config=True):
     parser = LessonParser()
     parser.feed(html)
     parser.close()
     context = {category: [] for category in CATEGORIES}
-    static = static_candidates(parser)
-    steps, unsupported = lesson_arrays(parser)
+    configured = configured_task_material(parser) if use_task_config else None
+    static = static_candidates(parser, structured=configured is not None)
+    material, unsupported = lesson_arrays(parser, include_tasks=configured is None)
+    steps = material if configured is None else configured + material
     # Keep explicit categories before fallback prose, then round-robin to keep
     # a large category from consuming the entire experiment budget.
     buckets = {category: [] for category in CATEGORIES}
     for category, value in steps:
+        if configured is not None and category == "steps" and (category, value) not in configured:
+            category = "notes"
         buckets[category].append(value)
     for _, category, value in static:
+        # The task-card configuration owns the guided order. Other instructions
+        # remain available as explanatory notes without inventing extra steps.
+        if configured is not None and category == "steps":
+            category = "notes"
         buckets[category].append(value)
     seen, total, truncated = set(), 0, False
     for index in range(max((len(items) for items in buckets.values()), default=0)):
@@ -347,7 +402,8 @@ def extract(html):
             if index >= len(buckets[category]):
                 continue
             value = buckets[category][index]
-            if value in seen or len(value) < 8:
+            minimum = 1 if configured is not None and category == "steps" else 8
+            if value in seen or len(value) < minimum:
                 continue
             seen.add(value)
             if len(context[category]) >= MAX_ITEMS or total >= MAX_TEXT_CHARS:
@@ -357,7 +413,7 @@ def extract(html):
             if js_length(value) > limit:
                 value = bounded_text(value, limit)
                 truncated = True
-            if len(value) < 8:
+            if len(value) < minimum:
                 continue
             context[category].append(value)
             if js_length(json.dumps(context, ensure_ascii=False, separators=(",", ":"))) > 6000:
@@ -365,7 +421,10 @@ def extract(html):
                 truncated = True
                 continue
             total += js_length(value)
-    return context, {"textChars": total, "truncated": truncated, "unsupportedArrays": unsupported}
+    if configured is not None and len(context["steps"]) != len(configured):
+        raise ValueError("Configured steps exceed the AI context budget")
+    return context, {"textChars": total, "truncated": truncated, "unsupportedArrays": unsupported,
+                     "configuredSteps": len(configured) if configured is not None else 0}
 
 
 def safe_source(root, relative):
@@ -393,7 +452,7 @@ def build(manifest_path, content_root):
             raise ValueError(f"Duplicate experiment path: {item['path']}")
         seen.add(item["path"])
         source = safe_source(root, item["path"]).read_bytes()
-        context, report = extract(source.decode("utf-8"))
+        context, report = extract(source.decode("utf-8"), use_task_config=item["path"].startswith("physics-middle/"))
         experiments.append({**{key: item[key] for key in ("path", "title", "subject", "level")},
                             "sourceHash": hashlib.sha256(source).hexdigest(), "context": context})
         reports.append({"path": item["path"], **report})
@@ -439,7 +498,8 @@ def main():
                 raise ValueError("AI context is missing or stale; run python3 tools/build-ai-context.py")
         else:
             write_atomic(args.output, expected)
-        summary = {"experiments": len(reports), "empty": [row["path"] for row in reports if row["textChars"] == 0],
+        summary = {"experiments": len(reports), "configuredSteps": sum(row["configuredSteps"] for row in reports),
+                   "empty": [row["path"] for row in reports if row["textChars"] == 0],
                    "sparse": [row["path"] for row in reports if 0 < row["textChars"] < 120],
                    "truncated": [row["path"] for row in reports if row["truncated"]],
                    "unsupportedLessonArrays": [row["path"] for row in reports if row["unsupportedArrays"]]}

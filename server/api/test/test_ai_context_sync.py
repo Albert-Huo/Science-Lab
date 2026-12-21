@@ -65,6 +65,17 @@ class ContextSyncTests(unittest.TestCase):
         self.assertEqual([row["path"] for row in catalog["experiments"]], [renamed, new])
         self.assertEqual(catalog["sourceRevision"], self.revision)
         self.assertEqual(catalog["manifestHash"], hashlib.sha256(self.manifest.read_bytes()).hexdigest())
+        self.assertEqual(catalog["builderHash"], sync.BUILDER_HASH)
+
+    def test_updated_builder_rebuilds_identical_source_and_manifest(self):
+        path = "physics-high/实验.html"
+        self.write_manifest(path)
+        files = {path: "<p>实验原理：真实的实验资料文字。</p>"}
+        self.assertEqual(self.refresh(files), (True, 1))
+        with patch.object(sync, "BUILDER_HASH", "b" * 64):
+            self.assertEqual(self.refresh(files), (True, 1))
+            self.assertEqual(json.loads(self.output.read_bytes())["builderHash"], "b" * 64)
+            self.assertEqual(self.refresh(files), (False, 0))
 
     def test_failed_build_or_validation_preserves_active_bundle(self):
         path = "physics-high/实验.html"

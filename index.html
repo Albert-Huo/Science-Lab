@@ -541,11 +541,11 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);
 
 <div id="toast"></div>
 
-<script src="catalog-control.js?app=v0.8.27"></script>
+<script src="catalog-control.js?app=v0.8.28"></script>
 <script src="content-source.js"></script>
-<script src="product-analytics.js?app=v0.8.27"></script>
-<script src="experiment-scroll.js?app=v0.8.27"></script>
-<script src="ai-chat.js?app=v0.8.27"></script>
+<script src="product-analytics.js?app=v0.8.28"></script>
+<script src="experiment-scroll.js?app=v0.8.28"></script>
+<script src="ai-chat.js?app=v0.8.28"></script>
 <script>
 /* 联系入口独立于实验清单初始化，空目录时也可使用。 */
 (()=>{
@@ -1255,7 +1255,7 @@ async function sendChat(){
   try{
     const liveState=await ScienceAiChat.requestSnapshot(globalThis,document.getElementById('experiment-frame-'+cur),path,request.controller.signal);
     if(request.controller.signal.aborted) throw new Error('request_aborted');
-    if(MANIFEST[cur].path===path) document.getElementById('aiState').textContent=liveState?'已读取本次提问时的实验状态':'未获取实时状态，本次仅依据实验资料和你的描述';
+    if(MANIFEST[cur].path===path) document.getElementById('aiState').textContent=ScienceAiChat.snapshotStatus(liveState);
     const headers={'Content-Type':'application/json'};
     if(cfg.byok) headers.Authorization='Bearer '+cfg.key;
     const res=await fetch(endpoint,{

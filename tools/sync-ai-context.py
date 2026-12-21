@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location("ai_context_build", ROOT / "build-ai-context.py")
 builder = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(builder)
+BUILDER_HASH = hashlib.sha256((ROOT / "build-ai-context.py").read_bytes()).hexdigest()
 
 REPO = "Albert-Huo/HTML-"
 DEPLOYMENTS = f"https://api.github.com/repos/{REPO}/deployments"
@@ -80,7 +81,8 @@ def refresh(manifest_path, output, validate):
             print(f"Rebuilding unreadable AI context ({type(error).__name__})", file=sys.stderr)
         else:
             if (isinstance(previous, dict) and previous.get("sourceRevision") == revision
-                    and previous.get("manifestHash") == manifest_hash):
+                    and previous.get("manifestHash") == manifest_hash
+                    and previous.get("builderHash") == BUILDER_HASH):
                 print(f"AI context already current for {revision}")
                 return False
 
@@ -94,7 +96,7 @@ def refresh(manifest_path, output, validate):
         source_root.mkdir()
         copy_sources(archive, revision, json.loads(manifest), source_root)
         catalog, reports = builder.build(build_manifest, source_root)
-        catalog.update(sourceRevision=revision, manifestHash=manifest_hash)
+        catalog.update(sourceRevision=revision, manifestHash=manifest_hash, builderHash=BUILDER_HASH)
         rendered = builder.render(catalog)
         candidate = stage / "ai-context.json"
         candidate.write_text(rendered, encoding="utf-8")

@@ -43,6 +43,11 @@
       catch(error){console.warn('实验状态通信不可用：'+error.name);finish(null);}
     });
   }
+  function snapshotStatus(state){
+    if(!state) return '未获取实时状态，本次仅依据实验资料和你的描述';
+    if(!state.readouts.length) return '已读取当前任务状态，暂无可读取的文字观察';
+    return '已读取本次实验状态（含 '+state.readouts.length+' 项观察信息）';
+  }
   function selectMessages(messages){
     const current=messages[messages.length-1];
     if(!current||current.role!=='user'||typeof current.content!=='string'||!current.content.trim()) throw new Error('请输入问题');
@@ -138,5 +143,5 @@
     const scope={session_day:'会话额度',ip_day:'网络额度',global_day:'全站额度',ip_minute:'当前网络每分钟',concurrency:'同时请求'}[headers.get('X-AI-Quota-Scope')]||'当前';
     return scope+'剩余 '+remaining+' / '+limit+(reset>0?' · '+new Date(reset*1000).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 重置':'');
   }
-  return {requestSnapshot,selectMessages,validateEndpoint,createSseParser,responseError,quotaText};
+  return {requestSnapshot,snapshotStatus,selectMessages,validateEndpoint,createSseParser,responseError,quotaText};
 });

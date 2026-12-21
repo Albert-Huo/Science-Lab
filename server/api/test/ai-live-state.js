@@ -15,6 +15,9 @@ assert.equal(sanitizeLiveState({...state,experimentPath:'physics-popular/test.ht
 assert.equal(sanitizeLiveState({...state,secret:'must not forward'},path).secret,undefined);
 assert.match(liveStatePrompt(state,path),/35.0℃/);
 assert.match(liveStatePrompt(null,path),/未取得有效/);
+assert.match(ai.snapshotStatus(state),/1 项观察信息/);
+assert.match(ai.snapshotStatus({...state,readouts:[]}),/暂无可读取的文字观察/);
+assert.match(ai.snapshotStatus(null),/未获取实时状态/);
 const policy=createAiPolicy(require('../ai-context.json'),'test-model');
 const request={context:{experimentPath:path,liveState:state},messages:[{role:'user',content:'我现在第几关？'}]};
 assert.match(policy(request).value.messages[0].content,/35.0℃/);

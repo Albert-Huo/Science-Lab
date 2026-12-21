@@ -81,6 +81,38 @@ class ContextBuildTests(unittest.TestCase):
         self.assertIn("温度计", context["steps"][0])
         self.assertEqual(len(context["notes"]), 1)
 
+    def test_task_card_configuration_is_authoritative_and_preserves_short_titles(self):
+        context, report = builder.extract('''<script type="application/json" data-middle-task-config>
+          {"steps":[{"title":"空载调零","hint":"等示数稳定再记录。","when":[{"hint":"DO_NOT_INCLUDE_CONDITIONAL"}]},
+                    {"title":"测 L₁ 两端","button":"DO_NOT_INCLUDE_BUTTON"},
+                    {"title":"修复后复测"}]}</script>
+          <script>const steps = [{text:'DO_NOT_INCLUDE_OLD_STEPS'}];</script>
+          <section class="explanation"><p>实验步骤：同一接线下同时读表。</p>
+          <p><b>实验原理</b> 同组电压和电流可以估算电阻。</p></section>''')
+        self.assertEqual(report["configuredSteps"], 3)
+        self.assertEqual(context["steps"], ["第1步：空载调零。提示：等示数稳定再记录。", "第2步：测 L₁ 两端", "第3步：修复后复测"])
+        self.assertNotIn("DO_NOT_INCLUDE", json.dumps(context))
+        self.assertIn("同组电压和电流", "".join(context["conclusions"]))
+        self.assertIn("同一接线", "".join(context["notes"]))
+
+    def test_invalid_or_duplicate_task_configuration_fails_closed(self):
+        valid = '<script type="application/json" data-middle-task-config>{"steps":[{"title":"调零"}]}</script>'
+        for fragment in (valid + valid, valid.replace('"调零"', 'null'), valid.replace('application/json', 'text/javascript')):
+            with self.subTest(fragment=fragment), self.assertRaises(ValueError):
+                builder.extract(fragment)
+
+    def test_experiment_name_and_safety_label_do_not_pollute_other_categories(self):
+        context, _ = builder.extract('''<script type="application/json" data-middle-task-config>{"steps":[{"title":"关灯后还有电流吗"}]}</script><section class="explanation">
+          <h2>实验名：用低压电模拟家庭电路中的安全用电</h2><ul>
+          <li><b>安全边界</b> 仅在屏幕隔离低压模型中观察。</li>
+          <li><b>接线</b> 按发光框拖线，或依次点两柱。</li>
+          <li><b>本站设定</b> 每件负载电流为0.60 A。</li>
+          <li><b>实验原理</b> 灯和负载并联，分支工作电流相加。</li></ul></section>''')
+        self.assertEqual(len(context["safety"]), 1)
+        self.assertIn("接线", "".join(context["notes"]))
+        self.assertIn("本站设定", "".join(context["notes"]))
+        self.assertIn("分支工作电流相加", context["conclusions"][0])
+
     def test_selected_lab_does_not_mix_other_experiments(self):
         context, _ = builder.extract('''<script>
           const LAB_ID = 14;

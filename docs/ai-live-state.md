@@ -1,11 +1,11 @@
 # AI 实验状态快照
 
-仅为清单中的 70 个 `physics-middle/初中物理实验*.html` 接入。物理科普和其他学科不发送状态。
+当前清单中的 78 个 `physics-middle/初中物理实验*.html` 均已接入。物理科普和其他学科使用文字资料答疑。
 
 ## 行为与边界
 
 - 点击发送后，App 向当前实验 iframe 请求一次快照，最多等待 800 ms；缺脚本、切页加载或失败时继续使用离线资料答疑。
-- 快照含当前模式、状态、关卡、任务、提示，以及白名单中已存在的文字读数。实验 63 使用 `modeChip/stateChip/stepNo/taskTitle` 映射。
+- 快照含当前模式、状态、关卡、任务、提示及明确标识的可见文字观测。优先使用当前任务卡的摘要和提示灯文字，兼容旧任务节点和实验 63 的 `modeChip/stateChip/stepNo/taskTitle` 映射。
 - 不采集表单值、聊天输入、页面全文、截图、Canvas 像素、完整曲线或操作历史。Canvas 独有读数没有对应文字节点时保持未知。
 - 快照反映提问时刻；AI 回答时实验可能已继续运行。自由/演示模式下，保留的关卡文字不能被当作必须执行的目标。
 - 状态仅随本次问题发送，不写入浏览器聊天历史或服务端日志。后续提问重新采样；此前回答中的状态描述不作为最新状态。
@@ -13,7 +13,9 @@
 
 ## 文件与协议
 
-内容仓库的 `experiment-ai-state.v1.js` 由 70 页各引用一次。使用独立 `science-lab.experiment-state.v1` 通道，沿用现有跨域 `postMessage` 通信方式，不改变滚动通道和实验状态机。
+内容仓库的 `experiment-ai-state.v1.js` 由初中实验各引用一次。使用独立 `science-lab.experiment-state.v1` 通道，沿用现有跨域 `postMessage` 通信方式。新版实验使用 `title1/read1` 等动态标签与读数配对，旧实验使用逐页明确的可见输出选择器。实验的读数标签必须与屏幕实际语义一致，例如烧杯剩余体积与已加入体积分别标识。
+
+新实验优先在实际显示的只读输出元素上标注 `data-science-ai-readout="电压（V）"`；当标签随关卡变化时，可另加 `data-science-ai-label-id="voltageLabel"` 指向可见的标签节点。不得将隐藏真值、历史数据面板、学生输入、未公布答案或依靠视觉估读的 Canvas 数值标注为文字读数。没有可用文字读数时仍返回当前任务状态，实验馆会显示相应提示。
 
 App 的 `ai-chat.js` 校验窗口、来源、随机请求标识、实验路径和字段边界。接收端只回应父窗口及正式 App 来源；本地验证允许两端均为 loopback HTTP(S)。请求结束、超时、取消或 iframe 加载时移除监听器，不缓存快照。
 
@@ -26,6 +28,8 @@ npm test --prefix server/api
 node tools/check-ai-state-content.cjs ../HTML-
 python3 tools/build-ai-context.py --check
 ```
+
+内容仓库 `Check AI experiment contract` 检查所有初中实验的单次接收脚本引用、任务配置、读数协议与 AI 资料构建。新建或重制实验应在发布前执行上述状态检查及资料生成，并以真实交互确认读数标签、单位和实际屏幕值一致。
 
 发布必须包含内容仓库共享脚本及 70 个页面、完整 API 目录（含 `ai-live-state.js` 和重新生成的 `ai-context.json`）、App 静态文件。缓存版本为 `v0.8.12`。建议先发布内容脚本与页面、再 API、最后 App；旧页面缺少脚本仍可文字答疑，旧 API 忽略新增快照。回退 App/API 不要求删除内容脚本。
 
