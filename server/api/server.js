@@ -137,7 +137,7 @@ app.use(cors({
 const HISTORY_MAX = 100;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const configuredAiModel = String(process.env.DEEPSEEK_MODEL || '').trim();
-const DEFAULT_AI_MODEL = configuredAiModel || 'deepseek-v4-flash';
+const DEFAULT_AI_MODEL = configuredAiModel || 'deepseek-flash';
 const sanitizeAiBody = createContextPolicy(AI_CONTEXT, DEFAULT_AI_MODEL, process.env.AI_CONTEXT_FILE);
 
 function sign(user) { return jwt.sign({ uid: user.id, email: user.email }, JWT_SECRET, { expiresIn: JWT_EXPIRES }); }

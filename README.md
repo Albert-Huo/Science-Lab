@@ -166,7 +166,7 @@ python3 tools/build-ai-context.py
 
 生产 AI 资料包按实验清单生成，每五分钟检查清单、GitHub Pages 成功发布提交和生成器版本，变化后重新提取并校验资料，再由 API 加载新版。初中实验的任务卡 JSON 提供关卡顺序及已定义的操作提示，资料和实时观察共同辅助答疑。
 
-默认使用部署在本站 `/api/ai/chat/completions` 的内置 AI 代理，学习者无需填写接口、模型或 API Key。界面统一显示 `DeepSeek`；站点管理员通过服务端环境变量 `DEEPSEEK_MODEL` 配置实际模型 ID，通过 `DEEPSEEK_API_KEY` 配置密钥，浏览器不会接触服务端 Key。
+默认使用部署在本站 `/api/ai/chat/completions` 的内置 AI 代理，学习者无需填写接口、模型或 API Key。界面统一显示 `DeepSeek`；站点管理员通过服务端环境变量 `DEEPSEEK_MODEL` 配置实际模型 ID（默认 `deepseek-flash`），通过 `DEEPSEEK_API_KEY` 配置密钥，浏览器不会接触服务端 Key。
 
 受密码保护的访问观察台同时展示内置 AI 请求的匿名汇总，包括请求状态、耗时、上下文长度、响应流量和当前 24 小时热门实验。不保存问题或回答正文，也不记录 AI 请求的 IP、浏览器标识或用户身份；BYOK 由浏览器直连第三方，不在统计范围内。
 

@@ -46,6 +46,12 @@ assert.equal(sanitize(body([{ role: 'user', content: 'unanswered' }, question]))
 assert.equal(sanitize({ ...body([question]), max_tokens: 1.5 }).error, 'invalid_max_tokens');
 assert.equal(sanitize({ ...body([question]), temperature: 2.1 }).error, 'invalid_temperature');
 assert.equal(sanitize({ ...body([question]), model: 'unapproved' }).error, 'invalid_model');
+const flashPolicy = createAiPolicy({ version: 1, experiments: [experiment] }, 'deepseek-flash');
+for (const model of [undefined, 'deepseek-flash', 'deepseek-v4-flash']) {
+  assert.equal(flashPolicy({ ...body([question]), model }).value.model, 'deepseek-flash');
+}
+assert.equal(flashPolicy({ ...body([question]), model: 'deepseek-v4-pro' }).error, 'invalid_model');
+assert.equal(sanitize({ ...body([question]), model: 'deepseek-v4-flash' }).error, 'invalid_model');
 for (const model of [{ toString: {} }, { toString: null }, [], 42, true]) {
   assert.equal(sanitize({ ...body([question]), model }).error, 'invalid_model');
 }

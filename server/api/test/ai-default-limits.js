@@ -19,10 +19,13 @@ assert.match(
 );
 
 const nativeFetch = global.fetch.bind(globalThis);
-global.fetch = async () => new Response('data: [DONE]\n\n', {
-  status: 200,
-  headers: { 'Content-Type': 'text/event-stream' },
-});
+global.fetch = async (_url, options) => {
+  assert.strictEqual(JSON.parse(options.body).model, 'deepseek-flash');
+  return new Response('data: [DONE]\n\n', {
+    status: 200,
+    headers: { 'Content-Type': 'text/event-stream' },
+  });
+};
 
 const app = require('../server');
 
@@ -30,14 +33,14 @@ const app = require('../server');
   const server = app.listen(0);
   await new Promise(resolve => server.once('listening', resolve));
   const base = 'http://127.0.0.1:' + server.address().port;
-  const request = () => nativeFetch(base + '/ai/chat/completions', {
+  const request = model => nativeFetch(base + '/ai/chat/completions', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'X-Forwarded-For': '203.0.113.20',
     },
     body: JSON.stringify({
-      model: 'deepseek-v4-flash',
+      model,
       context: { experimentPath: 'physics-middle/初中物理实验1.html' },
       messages: [{ role: 'user', content: '默认限额测试' }],
     }),
@@ -45,7 +48,8 @@ const app = require('../server');
 
   try {
     for (let count = 1; count <= 20; count++) {
-      const response = await request();
+      const model = count === 1 ? undefined : count === 2 ? 'deepseek-v4-flash' : 'deepseek-flash';
+      const response = await request(model);
       await response.text();
       assert.strictEqual(response.status, 200, `第 ${count} 次请求应被允许`);
     }

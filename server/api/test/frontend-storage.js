@@ -164,13 +164,14 @@ function assertSingleStorageWarning(warnings, operation, key, error) {
   );
   assert.deepStrictEqual(
     JSON.parse(JSON.stringify(test.api.buildAiRequestBody({ byok: true, model: 'DeepSeek' }, messages, experimentPath))),
-    { model: 'deepseek-v4-flash', stream: true, messages: [{ role: 'system', content: '你是中文实验学习助手。不能编造未提供的观察或读数。\n本次没有实时状态，只能依据用户描述。' }, ...messages], max_tokens: 2048, thinking: { type: 'disabled' } }
+    { model: 'deepseek-flash', stream: true, messages: [{ role: 'system', content: '你是中文实验学习助手。不能编造未提供的观察或读数。\n本次没有实时状态，只能依据用户描述。' }, ...messages], max_tokens: 2048, thinking: { type: 'disabled' } }
   );
   assert.deepStrictEqual(
     JSON.parse(JSON.stringify(test.api.buildAiRequestBody({ byok: true, model: 'custom-model' }, messages, experimentPath))),
     { model: 'custom-model', stream: true, messages: [{ role: 'system', content: '你是中文实验学习助手。不能编造未提供的观察或读数。\n本次没有实时状态，只能依据用户描述。' }, ...messages] }
   );
   const compatible = test.api.buildAiRequestBody({ byok: true, endpoint: 'https://provider.example/v1/chat/completions', model: 'deepseek-v4-flash' }, messages, experimentPath);
+  assert.strictEqual(compatible.model, 'deepseek-v4-flash');
   assert.strictEqual(compatible.thinking, undefined);
   assert.strictEqual(compatible.max_tokens, undefined);
   const liveState={version:1,experimentPath,mode:'自由模式',step:'关卡 2 / 4',readouts:[]};
@@ -203,7 +204,10 @@ function assertSingleStorageWarning(warnings, operation, key, error) {
       key: 'test-key',
     }),
   });
-  assert.strictEqual(test.api.aiCfg().model, 'DeepSeek');
+  const cfg = test.api.aiCfg();
+  assert.strictEqual(cfg.model, 'DeepSeek');
+  assert.strictEqual(cfg.key, 'test-key');
+  assert.strictEqual(test.api.buildAiRequestBody(cfg, [{ role: 'user', content: '测试' }], 'physics-middle/初中物理实验1.html').model, 'deepseek-flash');
   ok('旧版默认模型设置迁移为稳定名称且保留 API Key');
 }
 

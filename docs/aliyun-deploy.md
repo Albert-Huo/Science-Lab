@@ -80,7 +80,7 @@ cp .env.example .env
 #   JWT_SECRET: ai-only 可留空；仅 full 需要长随机密钥
 #     生成示例：node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 #   DEEPSEEK_API_KEY: 服务端专用 DeepSeek API Key（不要提交到 Git）
-#   DEEPSEEK_MODEL: 实际模型 ID，默认 deepseek-v4-flash；版本升级时只需改此项
+#   DEEPSEEK_MODEL: 实际模型 ID，默认 deepseek-flash；版本升级时只需改此项
 #   AI_RATE_LIMIT_MINUTE_MAX: 单 IP 每分钟上限，默认 10
 #   AI_RATE_LIMIT_DAY_MAX: 单 IP 每 24 小时上限，默认 20
 #   AI_UPSTREAM_TIMEOUT_MS: DeepSeek 单次请求总超时，默认 120000 毫秒

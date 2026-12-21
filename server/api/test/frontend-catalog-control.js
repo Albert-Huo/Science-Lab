@@ -451,7 +451,7 @@ function assertActiveRateZonePlacement(nginxBlock) {
   assert.ok(!deployGuide.includes('每日费用边界'), '每日请求上限不得描述为费用边界');
   assert.ok(deployGuide.includes('### 仅回滚静态页面'), '静态页面回滚必须是独立操作');
   assert.ok(deployGuide.includes('### 仅回滚 Node API'), 'Node API 回滚必须是独立操作');
-  assert.ok(deployGuide.includes('deepseek-v4-flash'), '真实 AI 验证必须使用当前模型');
+  assert.ok(deployGuide.includes('deepseek-flash'), '真实 AI 验证必须使用当前模型');
   assert.ok(
     /install -m 644 index\.html ai-chat\.js catalog-control\.js content-source\.js experiment-scroll\.js catalog-control\.json manifest\.json manifest\.webmanifest sw\.js/.test(deployGuide),
     '原子发布必须复制全部 App 壳文件'

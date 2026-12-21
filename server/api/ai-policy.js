@@ -43,7 +43,8 @@ function createAiPolicy(catalog, model) {
   return function sanitize(body) {
     if (body && body.model !== undefined && typeof body.model !== 'string') return { error: 'invalid_model' };
     const selectedModel = body && body.model ? body.model : model;
-    if (selectedModel !== model) return { error: 'invalid_model' };
+    const legacyFlash = model === 'deepseek-flash' && selectedModel === 'deepseek-v4-flash';
+    if (selectedModel !== model && !legacyFlash) return { error: 'invalid_model' };
     const experimentPath = body && body.context && body.context.experimentPath;
     if (typeof experimentPath !== 'string' || !prompts.has(experimentPath)) return { error: 'invalid_experiment' };
     if (!Array.isArray(body.messages) || body.messages.length < 1 || body.messages.length > MESSAGE_MAX) {
