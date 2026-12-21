@@ -1,8 +1,8 @@
 # Science-Lab 实验馆
 
-抖音式沉浸滑动浏览的科学实验 App。展示 [`Albert-Huo/HTML-`](https://github.com/Albert-Huo/HTML-) 仓库中的交互实验 HTML，适配手机/平板，兼顾桌面网页。
+沉浸式科学实验 App（[星年实验馆](https://lab.xingnian.net.cn/)）。展示 [`Albert-Huo/HTML-`](https://github.com/Albert-Huo/HTML-) 仓库中的交互实验 HTML，支持学习目录、独立实验分享和 AI 实验助手，适配手机、平板及桌面网页。
 
-## 免登录本地版
+## 免登录使用
 
 实验馆面向学习者免费使用，无需注册或登录。浏览历史和 AI 问答记录只保存在当前设备的浏览器 `localStorage`，不会同步到云端；清除浏览器数据、更换浏览器或更换设备后，这些记录会丢失且无法恢复。
 
@@ -11,18 +11,22 @@
 ## 交互设计
 
 - 全屏单实验展示，一页一个交互实验（iframe，仅挂载当前 ±1，懒加载）
-- 左右屏幕边缘各有一条手势竖条：
-  - 竖条上 **上下滑** → 切换上/下一个实验
-  - 右缘 **左滑** → 实验目录侧栏（学科/学段筛选、搜索、直达跳转）
-  - 左缘 **右滑** → "我的"侧栏（信息 / 历史 / AI 问答）
-- 中间区域的手势完全留给实验本身，不与翻页冲突
-- 桌面端支持滚轮、方向键翻页
+- 顶部目录入口支持按学科、学段和知识主题浏览、搜索，以及「上一实验」「下一实验」切换。
+- 手机及触屏设备在当前实验需要滚动并支持内容滚动协议时，右侧显示内容滚动手柄，上下拖动查看本实验；器材区域保留实验本身的交互手势。
+- 「我的」侧栏提供信息、历史、安装引导和 AI 问答。
+- 桌面端支持方向键切换实验，收起目录后也支持页面滚轮翻页。
 - 电脑宽屏目录可通过标题旁“收起”隐藏，顶部左侧“展开目录”恢复；收起后实验区使用完整宽度，并在当前浏览器记住选择。手机端继续使用目录抽屉。
+- 宽屏「专注展示」模式收起目录与操作入口，便于课堂展示；可按 Escape 退出。
 - 自动记住上次浏览位置，浏览历史存于 localStorage
 
 ## 分享与安装
 
-顶部“分享”会复制当前实验的直达链接。接收者无需登录，打开后优先进入分享的实验，不受本机上次浏览位置影响；浏览器禁止自动复制时，可在弹窗中选中链接手动复制。隐藏、下线或无效的分享目标会提示暂不可用，并回退到可用实验。原有独立实验网址保持有效。
+顶部「分享」支持选择两种链接：
+
+- **对外展示（隐藏域名，默认）**：在独立展示站直接打开当前实验，接收者无需登录。
+- **官方链接（实验馆）**：打开官方实验馆并定位至分享实验，保留实验目录、学习助手等完整功能。隐藏、下线或无效的实验馆分享目标会提示暂不可用，并回退到可用实验。
+
+选定链接后点击「复制链接」；浏览器禁止自动复制时，可在弹窗中手动选中并复制。独立展示站从内容仓库自动构建。
 
 安装说明位于“我的 → 信息”，支持原有平台指引与浏览器提供的“立即添加”；它不会覆盖实验操作区。
 
@@ -69,11 +73,16 @@ node tools/traffic-report.cjs \
 
 | 文件 | 说明 |
 | --- | --- |
-| `index.html` | App 壳，单文件无依赖 |
+| `index.html` | App 页面与主要交互框架 |
 | `catalog-control.json` | 目录与单个实验的发布状态开关 |
 | `catalog-control.js` | 发布状态解析、统计与浏览位置兼容逻辑 |
 | `manifest.json` | 实验清单（由脚本生成，勿手改） |
+| `content-source.js` | 官方内容源与本地联调路径 |
+| `ai-chat.js` | AI 对话及实验实时状态快照 |
+| `sw.js` | App 资源缓存与离线更新 |
 | `tools/build-manifest.py` | 扫描 `HTML-` 仓库生成清单 |
+| `tools/build-ai-context.py`、`tools/sync-ai-context.py` | 生成 AI 实验资料与同步已发布内容 |
+| `tools/check-ai-state-content.cjs` | 实验 AI 状态协议与接入校验 |
 | `docs/roadmap.md` | 演进计划 |
 
 ## 内容源
@@ -92,8 +101,11 @@ index.html?base=/HTML-/        # 本地联调：加载本地 HTML- 仓库工作�
 
 ```
 python3 tools/build-manifest.py   # 默认扫描同级目录 ../HTML-
-git add manifest.json && git commit -m "chore: 更新实验清单" && git push
+node tools/check-ai-state-content.cjs ../HTML-
+python3 tools/build-ai-context.py
 ```
+
+先发布实验内容，再验证新的清单和 AI 资料，按 [正式站静态发布流程](docs/aliyun-deploy.md#3-部署-app-静态页面) 部署实验馆。仅修改已经收录的实验 HTML 时，内容仓库提交发布后，官方内容站和对外展示站自动更新，AI 资料由定时任务根据成功发布的内容提交重新同步。初中实验还会触发内容仓库的 `Check AI experiment contract` 检查。
 
 新增内容目录（学科/学段）时，先在 `tools/build-manifest.py` 的 `DIRS` 中登记。
 
@@ -115,25 +127,26 @@ git add manifest.json && git commit -m "chore: 更新实验清单" && git push
 | `hidden` | 隐藏 | 保留，并标注“已从目录隐藏” |
 | `disabled` | 隐藏 | 保留，并标注“暂不可用” |
 
-当前预览配置把“物理 · 高中”和“生物 · 高中”设为隐藏：
+目录配置可将高中物理设为默认隐藏，同时保留分组标题，再逐项开放已审核的实验。正式配置也支持高中生物及物理科普的分类隐藏。以下为控制结构示例：
 
 ```json
 {
   "version": 1,
   "categories": {
-    "physics-high": { "state": "hidden" },
-    "biology-high": { "state": "hidden" }
+    "physics-high": { "state": "hidden", "showWhenEmpty": true },
+    "biology-high": { "state": "hidden" },
+    "physics-popular-science": { "state": "hidden" }
   },
   "experiments": {}
 }
 ```
 
-恢复目录时把状态改为 `published`。单个实验可按完整路径写入 `experiments`，且优先级高于目录状态：
+`showWhenEmpty: true` 只显示分组标题和已开放数量。高中物理实验按完整路径写入 `experiments` 为 `published`，单个实验状态优先于目录状态；实际开放清单以 `catalog-control.json` 为准：
 
 ```json
 {
   "categories": {
-    "physics-high": { "state": "hidden" }
+    "physics-high": { "state": "hidden", "showWhenEmpty": true }
   },
   "experiments": {
     "physics-high/example.html": { "state": "published" }
@@ -141,15 +154,19 @@ git add manifest.json && git commit -m "chore: 更新实验清单" && git push
 }
 ```
 
-发布新的控制文件后无需重启 Node 服务；页面会优先从网络读取配置，离线时回退到最后一次缓存。配置缺失、加载失败或状态拼写不合法时，系统默认保持内容为 `published`，避免误关全部实验。
+发布新的控制文件后，页面优先从网络读取配置，离线时回退到最后一次有效缓存。正式站对缺少有效发布规则的高中物理实验采用默认隐藏策略。当前仓库 `main` 的 `catalog-control.js` 对缺失的类别规则仍使用 `published` 作为缺省状态，发布候选需要携带完整有效的目录控制配置，并核验高中实验的开放范围。
 
-这里的 `disabled` 是 App 侧发布状态，不能阻止用户直接打开独立内容站 `html.xingnian.net.cn` 上的已知实验网址。涉及版权、安全或强制下线时，还必须在内容站 nginx 或应用服务同步拒绝该路径。
+`disabled` 控制实验馆中的入口和历史访问状态。官方内容站与独立展示站的已知实验链接有各自的发布状态；强制下线时需要从内容发布范围移除该实验、更新相关部署及缓存，并核验原链接的访问结果。
 
 ## AI 问答
 
-"我的"侧栏 → AI 问答，使用 DeepSeek（OpenAI 兼容协议）。内置助手的系统提示由服务端生成，结合当前实验标题、学科、学段与从内容源码提取的实验资料。它无法看到当前操作和仪器读数，会区分资料、理论预期与用户观察。
+「我的」侧栏 → AI 问答，使用 DeepSeek（OpenAI 兼容协议）。内置助手的系统提示由服务端生成，结合当前实验标题、学科、学段与从内容源码提取的实验资料。
 
-默认使用部署在本站 `/api/ai/chat/completions` 的内置 AI 代理，学习者无需填写接口、模型或 API Key。界面统一显示 `DeepSeek`；站点管理员在服务端 `.env` 通过 `DEEPSEEK_MODEL` 配置实际模型 ID，并通过 `DEEPSEEK_API_KEY` 配置密钥，浏览器不会接触服务端 Key。
+截至 2026-12-21，全部 78 个初中物理实验均接入实时状态快照，资料包含 335 个结构化关卡。每次提问时读取当前模式、关卡、任务、提示及可用的可见文字观察信息，例如模拟电流、电压、功率和测量结果。界面显示本次获取的状态及观察信息数量。快照反映提问时刻；Canvas 图像、曲线点、隐藏真值、学生输入和未上报操作保持未知，其他实验可使用文字资料答疑。
+
+生产 AI 资料包按实验清单生成，每五分钟检查清单、GitHub Pages 成功发布提交和生成器版本，变化后重新提取并校验资料，再由 API 加载新版。初中实验的任务卡 JSON 提供关卡顺序及已定义的操作提示，资料和实时观察共同辅助答疑。
+
+默认使用部署在本站 `/api/ai/chat/completions` 的内置 AI 代理，学习者无需填写接口、模型或 API Key。界面统一显示 `DeepSeek`；站点管理员通过服务端环境变量 `DEEPSEEK_MODEL` 配置实际模型 ID，通过 `DEEPSEEK_API_KEY` 配置密钥，浏览器不会接触服务端 Key。
 
 受密码保护的访问观察台同时展示内置 AI 请求的匿名汇总，包括请求状态、耗时、上下文长度、响应流量和当前 24 小时热门实验。不保存问题或回答正文，也不记录 AI 请求的 IP、浏览器标识或用户身份；BYOK 由浏览器直连第三方，不在统计范围内。
 
