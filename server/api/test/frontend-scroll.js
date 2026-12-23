@@ -17,9 +17,13 @@ test('host version-pins the scroll module and exposes opt-in local diagnostics',
   const version = serviceWorker.match(/const VERSION = '(v\d+\.\d+\.\d+)';/)?.[1];
   const scrollVersion = hostHtml.match(/<script src="experiment-scroll\.js\?app=(v\d+\.\d+\.\d+)"><\/script>/)?.[1];
   const moduleVersion = scrollModule.match(/const VERSION='(v\d+\.\d+\.\d+)'/)?.[1];
-  assert.equal(version, 'v0.8.22');
-  assert.equal(scrollVersion, version);
-  assert.equal(moduleVersion, version);
+  assert.ok(version, 'Service Worker must declare an App cache version');
+  assert.equal(scrollVersion, version, 'host must request the current App cache version');
+  assert.match(serviceWorker, /const SCROLL_ASSET = '\.\/experiment-scroll\.js\?app=' \+ VERSION;/);
+  assert.match(serviceWorker, /^\s*SCROLL_ASSET,$/m);
+  // The App cache version advances on every release, while diagnostics report the scroll script's own version.
+  assert.ok(moduleVersion, 'scroll script must declare a semantic version');
+  assert.equal(load('experiment-scroll.js').version, moduleVersion);
   assert.ok(hostHtml.includes("qs.get('scroll-debug')==='1'"));
   assert.ok(hostHtml.includes('ExperimentScroll.version'));
 });
