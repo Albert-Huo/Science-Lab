@@ -64,10 +64,9 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);
 .share-dialog h2{font-size:16px;overflow-wrap:anywhere;}
 .share-dialog button{min-width:40px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--txt);font:inherit;cursor:pointer;}
 .share-dialog p{font-size:13px;line-height:1.6;color:var(--txt2);margin-bottom:12px;}
-.share-dialog input,.share-dialog select{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--txt);font:inherit;font-size:13px;}
-.share-dialog select{margin-bottom:12px;}
+.share-dialog input{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--txt);font:inherit;font-size:13px;}
 .share-dialog #shareCopy{width:100%;margin-top:12px;}
-.share-dialog input:focus-visible,.share-dialog select:focus-visible,.share-dialog button:focus-visible{outline:2px solid var(--acc);outline-offset:2px;}
+.share-dialog input:focus-visible,.share-dialog button:focus-visible{outline:2px solid var(--acc);outline-offset:2px;}
 #hudStrip{position:relative;z-index:2;flex:1;min-width:0;height:34px;border-radius:14px;
   background:var(--strip);padding:2px;display:flex;}
 #hudInner{flex:1;min-width:0;border-radius:12px;background:#0b0f17d9;display:flex;align-items:center;
@@ -380,7 +379,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);
   <div id="hudStrip"><div id="hudInner">
     <span id="hudTag">物理 · 初中</span><span id="hudTitle"></span><span id="hudSeriesShort" aria-hidden="true"></span><span id="hudIdx">1/1</span>
   </div></div>
-  <button class="hud-btn share-btn" id="btnShare" type="button" aria-label="分享当前实验" title="选择实验分享链接" disabled>分享</button>
+  <button class="hud-btn share-btn" id="btnShare" type="button" aria-label="分享当前实验" title="分享当前实验链接" disabled>分享</button>
   <button class="hud-btn" id="btnPresentation" type="button" aria-pressed="false" title="收起目录，专注展示当前实验" disabled>专注展示</button>
   <button class="hud-btn" id="btnCat" title="目录" aria-label="目录" aria-controls="panelCat" aria-expanded="false"><span aria-hidden="true">☰</span><span class="catalog-open-label">展开目录</span></button>
 </div>
@@ -393,11 +392,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);
 
 <dialog class="share-dialog" id="shareDialog" aria-labelledby="shareTitle">
   <header><h2 id="shareTitle">分享实验</h2><button id="shareClose" type="button" aria-label="关闭分享">✕</button></header>
-  <select id="shareMode" aria-label="分享链接类型">
-    <option value="display">对外展示（隐藏域名）</option>
-    <option value="official">官方链接（实验馆）</option>
-  </select>
-  <p id="shareHint">独立实验展示，接收者无需登录即可打开。</p>
+  <p id="shareHint">在实验馆中打开，接收者无需登录。</p>
   <input id="shareLink" type="url" readonly aria-label="当前实验分享链接">
   <button id="shareCopy" type="button">复制链接</button>
 </dialog>
@@ -541,11 +536,11 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);
 
 <div id="toast"></div>
 
-<script src="catalog-control.js?app=v0.8.29"></script>
+<script src="catalog-control.js?app=v0.8.30"></script>
 <script src="content-source.js"></script>
-<script src="product-analytics.js?app=v0.8.29"></script>
-<script src="experiment-scroll.js?app=v0.8.29"></script>
-<script src="ai-chat.js?app=v0.8.29"></script>
+<script src="product-analytics.js?app=v0.8.30"></script>
+<script src="experiment-scroll.js?app=v0.8.30"></script>
+<script src="ai-chat.js?app=v0.8.30"></script>
 <script>
 /* 联系入口独立于实验清单初始化，空目录时也可使用。 */
 (()=>{
@@ -681,16 +676,6 @@ function experimentShareUrl(pageHref,path,task){
     if(base.startsWith('/')) url.searchParams.set('base',base);
   }
   url.searchParams.set('experiment',path);
-  if(task==='03'&&path===kinematicsPath(task)) url.searchParams.set('task',task);
-  return url.href;
-}
-function experimentDisplayUrl(path,task){
-  if(typeof path!=='string') return null;
-  const parts=path.split('/');
-  const displayDirectories=new Set(['physics-middle','physics-high','physics-popular-science','physics-demos','biology-high']);
-  if(parts.length<2||!displayDirectories.has(parts[0])||!path.endsWith('.html')||
-    parts.some(part=>!part||part==='.'||part==='..'||part.includes('\\'))) return null;
-  const url=new URL(parts.map(encodeURIComponent).join('/'),'https://science-demo-2mf.pages.dev/');
   if(task==='03'&&path===kinematicsPath(task)) url.searchParams.set('task',task);
   return url.href;
 }
@@ -1469,21 +1454,11 @@ async function copyExperimentLink(url,title){
 }
 document.getElementById('btnShare').addEventListener('click',()=>{
   const item=MANIFEST[cur];
-  const mode=document.getElementById('shareMode');
-  const displayUrl=experimentDisplayUrl(item.path,cartTask);
-  mode.options[0].disabled=!displayUrl;
-  mode.value=displayUrl?'display':'official';
   document.getElementById('shareTitle').textContent=currentTitle();
-  updateShareLink();
+  document.getElementById('shareLink').value=experimentShareUrl(location.href,item.path,cartTask);
+  document.getElementById('shareHint').textContent='在实验馆中打开，接收者无需登录。';
   document.getElementById('shareDialog').showModal();
 });
-function updateShareLink(){
-  const item=MANIFEST[cur];
-  const isDisplay=document.getElementById('shareMode').value==='display';
-  document.getElementById('shareLink').value=isDisplay?experimentDisplayUrl(item.path,cartTask):experimentShareUrl(location.href,item.path,cartTask);
-  document.getElementById('shareHint').textContent=isDisplay?'独立实验展示，接收者无需登录即可打开。':'在实验馆中打开，包含实验目录及学习助手。';
-}
-document.getElementById('shareMode').addEventListener('change',updateShareLink);
 document.getElementById('shareCopy').addEventListener('click',async()=>{
   const url=document.getElementById('shareLink').value;
   if(await copyExperimentLink(url,currentTitle())) document.getElementById('shareDialog').close();

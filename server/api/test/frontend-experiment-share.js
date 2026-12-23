@@ -12,25 +12,37 @@ const start = html.indexOf('function sharedExperimentIndex(');
 const end = html.indexOf("document.documentElement.classList.toggle('catalog-collapsed'", start);
 assert.ok(start >= 0 && end > start, '缺少可验证的实验分享逻辑');
 const copyStart = html.indexOf('async function copyExperimentLink(');
-const copyEnd = html.indexOf("document.getElementById('btnShare').addEventListener('click'", copyStart);
-assert.ok(copyStart >= 0 && copyEnd > copyStart, '缺少复制与手动回退逻辑');
+const shareEnd = html.indexOf("const hint=document.getElementById('hint');", copyStart);
+assert.ok(copyStart >= 0 && shareEnd > copyStart, '缺少分享、复制与手动回退逻辑');
 
 function harness(navigator = {}) {
   const events = [];
+  const listeners = {};
   const elements = {
+    btnShare:{ focus:()=>events.push('shareFocus') },
     shareCopy:{ disabled:false },
+    shareClose:{},
     shareTitle:{ textContent:'' },
     shareHint:{ textContent:'' },
     shareLink:{ value:'', focus:()=>events.push('focus'), select:()=>events.push('select'), setSelectionRange:()=>events.push('selection') },
-    shareDialog:{ showModal:()=>events.push('dialog') },
+    shareDialog:{
+      open:false,
+      showModal(){ this.open=true; events.push('dialog'); },
+      close(){ this.open=false; events.push('close'); },
+    },
   };
+  for (const [id,element] of Object.entries(elements)) {
+    element.addEventListener=(type,listener)=>{ listeners[id+':'+type]=listener; };
+  }
   const context = vm.createContext({
     URL, URLSearchParams, CatalogControl, ContentSource, navigator,
+    MANIFEST:published, cur:1, cartTask:null, currentTitle:()=>'温度计',
+    location:{ href:'https://lab.xingnian.net.cn/?base=/HTML-/&token=private#chat' },
     document:{ getElementById:id=>elements[id] },
     toast:message=>events.push(message), console:{ warn:()=>events.push('warning') },
   });
-  vm.runInContext(html.slice(start, end) + html.slice(copyStart, copyEnd) + '\nthis.api={sharedExperimentIndex,initialExperimentIndex,experimentShareUrl,experimentDisplayUrl,copyExperimentLink};', context);
-  return { api:context.api, elements, events };
+  vm.runInContext(html.slice(start, end) + html.slice(copyStart, shareEnd) + '\nthis.api={sharedExperimentIndex,initialExperimentIndex,experimentShareUrl,copyExperimentLink};', context);
+  return { api:context.api, elements, events, listeners };
 }
 
 const source = [
@@ -73,18 +85,20 @@ test('只为小车实验保留第3项分享入口', () => {
   assert.equal(new URL(api.experimentShareUrl(home, source[0].path, '03')).searchParams.has('task'), false);
 });
 
-test('对外展示链接使用独立域名且保留实际实验路径和指定任务', () => {
-  const { api } = harness();
-  const display = new URL(api.experimentDisplayUrl(source[2].path));
-  assert.equal(display.origin, 'https://science-demo-2mf.pages.dev');
-  assert.equal(decodeURIComponent(display.pathname), '/'+source[2].path);
-  assert.equal(display.search, '');
-  const cartPath = 'physics-high/探究小车速度随时间变化的规律.html';
-  assert.equal(new URL(api.experimentDisplayUrl(cartPath, '03')).searchParams.get('task'), '03');
-  assert.equal(new URL(api.experimentDisplayUrl(source[0].path, '03')).searchParams.has('task'), false);
-  for (const path of [null, '../private.html','https://evil.example/lab.html','physics-middle/../private.html','physics-middle\\lab.html']) {
-    assert.equal(api.experimentDisplayUrl(path), null);
-  }
+test('点击分享时直接显示并复制当前实验的官方链接', async () => {
+  let copied;
+  const { elements, listeners } = harness({ clipboard:{ writeText:async value=>{ copied=value; } } });
+  listeners['btnShare:click']();
+  const url = new URL(elements.shareLink.value);
+  assert.equal(url.origin, 'https://lab.xingnian.net.cn');
+  assert.equal(url.searchParams.get('experiment'), source[2].path);
+  assert.deepEqual([...url.searchParams.keys()], ['experiment']);
+  assert.equal(elements.shareDialog.open, true);
+  assert.equal(elements.shareTitle.textContent, '温度计');
+  assert.match(elements.shareHint.textContent, /无需登录/);
+  await listeners['shareCopy:click']();
+  assert.equal(copied, url.href);
+  assert.equal(elements.shareDialog.open, false);
 });
 
 test('本地联调分享只保留已验证的根相对base', () => {
@@ -123,7 +137,6 @@ test('首页使用分享初始化、明显入口及只读回退链接', () => {
   assert.ok(html.includes('initialExperimentIndex(sourceManifest,catalog.experiments,savedPath,savedIndex,location.search)'));
   assert.match(html, /id="btnShare"[^>]*aria-label="分享当前实验"/);
   assert.match(html, /id="shareLink"[^>]*readonly/);
-  assert.match(html, /id="shareMode"/);
-  assert.match(html, /mode\.value=displayUrl\?'display':'official'/);
+  assert.doesNotMatch(html, /id="shareMode"/);
   assert.ok(html.includes('history.replaceState'));
 });
